@@ -129,7 +129,7 @@ namespace Despicaville.Util
             }
 
             spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.Opaque, null, null, null, GaussianBlur);
-            spriteBatch.Draw(texture, region.ToRectangle, Color.White);
+            spriteBatch.Draw(texture, region.ToRectangle, new Rectangle(0, 0, Main.Game.Resolution.X, Main.Game.Resolution.Y), Color.White);
             spriteBatch.End();
         }
 
@@ -229,21 +229,21 @@ namespace Despicaville.Util
                 return;
             }
 
-            Handler.light_radius = (Main.light_tile_distance * Main.Game.TileSize_X) + (Main.Game.TileSize_X / 2);
             DynamicLighting.Parameters["light_radius"].SetValue(Handler.light_radius);
-
-            DynamicLighting.Parameters["resolution"].SetValue(new Vector2(Main.Game.ScreenWidth, Main.Game.ScreenHeight));
+            DynamicLighting.Parameters["render_target_resolution"].SetValue(new Vector2(Main.Game.Resolution.X, Main.Game.Resolution.Y));
+            DynamicLighting.Parameters["light_map_resolution"].SetValue(new Vector2(Handler.light_resolution.X, Handler.light_resolution.Y));
             DynamicLighting.Parameters["render_target"].SetValue(renderTarget);
 
-            if (DynamicLighting_LightMap.Width != Main.Game.Resolution.X ||
-                DynamicLighting_LightMap.Height != Main.Game.Resolution.Y)
+            if (DynamicLighting_LightMap.Width != Handler.light_resolution.X ||
+                DynamicLighting_LightMap.Height != Handler.light_resolution.Y)
             {
-                DynamicLighting_LightMap = new RenderTarget2D(Main.Game.GraphicsManager.GraphicsDevice, Main.Game.Resolution.X, Main.Game.Resolution.Y);
+                DynamicLighting_LightMap = new RenderTarget2D(Main.Game.GraphicsManager.GraphicsDevice, Handler.light_resolution.X, Handler.light_resolution.Y);
             }
 
             Main.Game.GraphicsManager.GraphicsDevice.SetRenderTarget(DynamicLighting_LightMap);
             Main.Game.GraphicsManager.GraphicsDevice.Clear(Color.White);
 
+            // Draw black on DynamicLighting_LightMap where light would be blocked
             Main.Game.SpriteBatch.Begin(SpriteSortMode.Immediate, BlendState.NonPremultiplied);
 
             Map? map = WorldUtil.GetMap();
@@ -255,10 +255,10 @@ namespace Despicaville.Util
                 if (bottom_tiles != null &&
                     middle_tiles != null)
                 {
-                    float min_x = 0 - Main.Game.TileSize_X;
-                    float max_x = Main.Game.ScreenWidth + Main.Game.TileSize_X;
-                    float min_y = 0 - Main.Game.TileSize_Y;
-                    float max_y = Main.Game.ScreenHeight + Main.Game.TileSize_Y;
+                    float min_x = 0 - Handler.light_radius;
+                    float max_x = Main.Game.ScreenWidth + Handler.light_radius;
+                    float min_y = 0 - Handler.light_radius;
+                    float max_y = Main.Game.ScreenHeight + Handler.light_radius;
 
                     int bottom_count = bottom_tiles.Tiles.Count;
                     for (int i = 0; i < bottom_count; i++)
@@ -276,18 +276,23 @@ namespace Despicaville.Util
                             continue;
                         }
 
+                        Rectangle region_offset = new((int)(bottom_tile.Region.X + Handler.light_radius), (int)(bottom_tile.Region.Y + Handler.light_radius),
+                            (int)bottom_tile.Region.Width, (int)bottom_tile.Region.Height);
+
                         if (bottom_tile.BlocksMovement)
                         {
-                            Main.Game.SpriteBatch.Draw(black, bottom_tile.Region.ToRectangle, Color.White);
+                            Main.Game.SpriteBatch.Draw(black, region_offset, Color.White);
                         }
-
-                        Tile? middle_tile = middle_tiles.GetTile(bottom_tile.Location.ToVector2);
-                        if (middle_tile?.Region != null)
+                        else
                         {
-                            if (middle_tile.BlocksMovement &&
-                                middle_tile.BlocksSight)
+                            Tile? middle_tile = middle_tiles.GetTile(bottom_tile.Location.ToVector2);
+                            if (middle_tile?.Region != null)
                             {
-                                Main.Game.SpriteBatch.Draw(black, bottom_tile.Region.ToRectangle, Color.White);
+                                if (middle_tile.BlocksMovement &&
+                                    middle_tile.BlocksSight)
+                                {
+                                    Main.Game.SpriteBatch.Draw(black, region_offset, Color.White);
+                                }
                             }
                         }
                     }
@@ -298,10 +303,11 @@ namespace Despicaville.Util
 
             DynamicLighting.Parameters["light_map"].SetValue(DynamicLighting_LightMap);
 
-            float Lighting_R = Utility.ConvertValueToRange(RenderingManager.Lighting.DrawColor.R, 0, 255, 0, 1);
-            float Lighting_G = Utility.ConvertValueToRange(RenderingManager.Lighting.DrawColor.G, 0, 255, 0, 1);
-            float Lighting_B = Utility.ConvertValueToRange(RenderingManager.Lighting.DrawColor.B, 0, 255, 0, 1);
-            float Lighting_A = Utility.ConvertValueToRange(RenderingManager.Lighting.DrawColor.A, 0, 255, 0, 1);
+            //Convert ambient lighting RGB
+            float Lighting_R = RenderingManager.Lighting.DrawColor.R / 255f;
+            float Lighting_G = RenderingManager.Lighting.DrawColor.G / 255f;
+            float Lighting_B = RenderingManager.Lighting.DrawColor.B / 255f;
+            float Lighting_A = RenderingManager.Lighting.DrawColor.A / 255f;
             Vector4 lighting = new(Lighting_R, Lighting_G, Lighting_B, Lighting_A);
             DynamicLighting.Parameters["ambient_light"].SetValue(lighting);
 
@@ -320,8 +326,8 @@ namespace Despicaville.Util
                     continue;
                 }
 
-                float light_width = Main.light_tile_distance * Main.Game.TileSize.X;
-                float light_height = Main.light_tile_distance * Main.Game.TileSize.Y;
+                float light_width = Handler.light_tile_distance * Main.Game.TileSize.X;
+                float light_height = Handler.light_tile_distance * Main.Game.TileSize.Y;
 
                 float min_x = 0 - light_width;
                 float max_x = Main.Game.ScreenWidth + light_width;
@@ -342,10 +348,10 @@ namespace Despicaville.Util
                 Vector2 region_center_point = new(dynamic_light.Region.X + half_width, dynamic_light.Region.Y + half_height);
                 Handler.lights.Add(region_center_point);
 
-                float r = Utility.ConvertValueToRange(dynamic_light.LightColor.R, 0, 255, 0, 1);
-                float g = Utility.ConvertValueToRange(dynamic_light.LightColor.G, 0, 255, 0, 1);
-                float b = Utility.ConvertValueToRange(dynamic_light.LightColor.B, 0, 255, 0, 1);
-                float a = Utility.ConvertValueToRange(dynamic_light.LightColor.A, 0, 255, 0, 1);
+                float r = dynamic_light.LightColor.R / 255f;
+                float g = dynamic_light.LightColor.G / 255f;
+                float b = dynamic_light.LightColor.B / 255f;
+                float a = dynamic_light.LightColor.A / 255f;
                 Handler.light_colors.Add(new(r, g, b, a));
             }
 
@@ -366,12 +372,12 @@ namespace Despicaville.Util
             Main.Game.GraphicsManager.GraphicsDevice.Clear(Color.Transparent);
 
             Main.Game.SpriteBatch.Begin(SpriteSortMode.Immediate, BlendState.NonPremultiplied, null, null, null, DynamicLighting);
-            Main.Game.SpriteBatch.Draw(renderTarget, new Rectangle(0, 0, Main.Game.Resolution.X, Main.Game.Resolution.Y), Color.White);
+            Main.Game.SpriteBatch.Draw(renderTarget, new Rectangle(0, 0, renderTarget.Width, renderTarget.Height), Color.White);
             Main.Game.SpriteBatch.End();
 
             Main.Game.GraphicsManager.GraphicsDevice.SetRenderTarget(renderTarget);
             Main.Game.SpriteBatch.Begin(SpriteSortMode.Immediate, BlendState.NonPremultiplied);
-            Main.Game.SpriteBatch.Draw(DynamicLighting_Render, new Rectangle(0, 0, Main.Game.Resolution.X, Main.Game.Resolution.Y), Color.White);
+            Main.Game.SpriteBatch.Draw(DynamicLighting_Render, new Rectangle(0, 0, DynamicLighting_Render.Width, DynamicLighting_Render.Height), Color.White);
             Main.Game.SpriteBatch.End();
         }
     }

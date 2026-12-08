@@ -24,12 +24,8 @@ namespace Despicaville
         #region Variables
 
         public static OP_Game? Game;
-
         public static bool LostFocus;
         public static string? Version;
-
-        public static int light_max_count = 32;
-        public static int light_tile_distance = 4;
 
         #endregion
 
@@ -46,6 +42,7 @@ namespace Despicaville
                 };
                 Game.Init(this, Window);
                 Game.RenderingManager = new D_RenderingManager(this);
+                Game.OnPostResolutionChange += SetLightResolution;
             }
             catch (Exception e)
             {
@@ -80,22 +77,7 @@ namespace Despicaville
                 }
 
                 Game.SpriteBatch = new SpriteBatch(Game.GraphicsManager.GraphicsDevice);
-
                 Game.RenderingManager.InitDefaults(Game.GraphicsManager, Game.Resolution);
-
-                //if (Game.RenderingManager.AddLightingRenderer != null)
-                //{
-                //    Game.RenderingManager.LightingRenderer = new LightingRenderer
-                //    {
-                //        Name = "Lighting",
-                //        SetRenderTarget_BeforeDraw = true,
-                //        ClearGraphics_BeforeDraw = true,
-                //        ClearRenderTarget_AfterDraw = true,
-                //        BlendState = BlendState.Additive
-                //    };
-                //    Game.RenderingManager.LightingRenderer.Init(Game.GraphicsManager, Game.Resolution);
-                //    Game.RenderingManager.AddLightingRenderer.RenderTarget = Game.RenderingManager.LightingRenderer.RenderTarget;
-                //}
 
                 Handler.Init(this);
                 ShaderUtil.Init();
@@ -193,12 +175,20 @@ namespace Despicaville
         protected override void Draw(GameTime gameTime)
         {
             if (Game == null ||
+                Game.SpriteBatch == null ||
                 Game.RenderingManager == null)
             {
                 return;
             }
 
             Game.RenderingManager.Draw(Window, Game.GraphicsManager, Game.SpriteBatch, new Point(Game.ScreenWidth, Game.ScreenHeight));
+
+            //if (Game.Debugging)
+            //{
+            //    Game.SpriteBatch.Begin();
+            //    Game.SpriteBatch.Draw(ShaderUtil.DynamicLighting_LightMap, new Rectangle(0, 0, Handler.light_resolution.X, Handler.light_resolution.Y), Color.White);
+            //    Game.SpriteBatch.End();
+            //}
         }
 
         private void LoadComponents()
@@ -235,6 +225,18 @@ namespace Despicaville
             MenuManager.Menus.Add(new Menu_Health(Content));
             MenuManager.Menus.Add(new Menu_Wounds());
             MenuManager.Menus.Add(new Menu_UI(Content));
+        }
+
+        private void SetLightResolution(object? sender, EventArgs e)
+        {
+            if (Game == null)
+            {
+                return;
+            }
+
+            Handler.light_radius = (Handler.light_tile_distance * Game.TileSize_X) + (Game.TileSize_X / 2);
+            int light_radius_x2 = (int)(Handler.light_radius * 2);
+            Handler.light_resolution = new(Game.Resolution.X + light_radius_x2, Game.Resolution.Y + light_radius_x2);
         }
 
         #endregion

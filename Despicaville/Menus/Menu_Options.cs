@@ -199,7 +199,7 @@ namespace Despicaville.Menus
 
                 case "FullscreenOn":
                     Main.Game.ScreenType = ScreenType.Windowed;
-                    Main.Game.ResetScreen();
+                    Main.Game.RaiseResetScreen();
 
                     button.Name = "FullscreenOff";
                     button.Texture = Handler.GetTexture("Button_FullscreenOff");
@@ -208,7 +208,7 @@ namespace Despicaville.Menus
 
                 case "FullscreenOff":
                     Main.Game.ScreenType = ScreenType.BorderlessFullscreen;
-                    Main.Game.ResetScreen();
+                    Main.Game.RaiseResetScreen();
 
                     button.Name = "FullscreenOn";
                     button.Texture = Handler.GetTexture("Button_FullscreenOn");

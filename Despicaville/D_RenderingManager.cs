@@ -9,21 +9,18 @@ using OP_Engine.Utility;
 
 namespace Despicaville
 {
-    public class D_RenderingManager : RenderingManager
+    public class D_RenderingManager(Game game) : RenderingManager(game)
     {
-        public D_RenderingManager(Game game) : base(game)
-        {
-
-        }
-
         public override void Draw(GameWindow? window, GraphicsDeviceManager? graphicsManager, SpriteBatch? spriteBatch, Point resolution)
         {
-            if (window == null ||
+            if (Main.Game == null ||
+                window == null ||
                 spriteBatch == null ||
                 graphicsManager == null ||
                 LightingRenderer == null ||
                 Lighting == null ||
                 AddLightingRenderer == null ||
+                LightingRenderer?.RenderTarget == null ||
                 BufferRenderer?.RenderTarget == null ||
                 FinalRenderer?.RenderTarget == null)
             {
@@ -64,15 +61,15 @@ namespace Despicaville
                 spriteBatch.End();
 
                 //Add lighting to world
-                //AddLightingRenderer.Draw(spriteBatch, resolution);
-
-                //Apply shaders
-                ApplyShaders(BufferRenderer.RenderTarget);
+                ShaderUtil.Apply_DynamicLighting(BufferRenderer.RenderTarget);
 
                 //Render world with no lighting applied
                 spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.NonPremultiplied);
                 SceneManager.Draw_WorldsOnly(spriteBatch, resolution);
                 spriteBatch.End();
+
+                //Apply shaders
+                ApplyShaders(BufferRenderer.RenderTarget);
 
                 //---------------------------------
                 // End of drawing to Buffer
@@ -83,13 +80,13 @@ namespace Despicaville
                 graphicsManager.GraphicsDevice.Clear(Color.Black);
 
                 spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.Opaque);
-                spriteBatch.Draw(BufferRenderer.RenderTarget, new Microsoft.Xna.Framework.Rectangle(0, 0, resolution.X, resolution.Y), Color.White);
+                spriteBatch.Draw(BufferRenderer.RenderTarget, new Rectangle(0, 0, resolution.X, resolution.Y), Color.White);
                 spriteBatch.End();
 
                 //Draw Final RenderTarget to screen
                 graphicsManager.GraphicsDevice.SetRenderTarget(null);
                 spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.Opaque);
-                spriteBatch.Draw(FinalRenderer.RenderTarget, new Microsoft.Xna.Framework.Rectangle(0, 0, resolution.X, resolution.Y), Color.White);
+                spriteBatch.Draw(FinalRenderer.RenderTarget, new Rectangle(0, 0, resolution.X, resolution.Y), Color.White);
                 spriteBatch.End();
 
                 //=================================
@@ -116,8 +113,6 @@ namespace Despicaville
             {
                 return;
             }
-
-            ShaderUtil.Apply_DynamicLighting(renderTarget);
 
             //Main.Game.SpriteBatch.Begin(SpriteSortMode.Immediate, BlendState.NonPremultiplied);
             //Main.Game.SpriteBatch.Draw(ShaderUtil.DynamicLighting_LightMap, new Rectangle(0, 0, Main.Game.Resolution.X, Main.Game.Resolution.Y), Color.White * 0.5f);

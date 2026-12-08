@@ -113,36 +113,29 @@ namespace Despicaville.Scenes
                             Tile bottom_tile = bottom_tiles.Tiles[i];
 
                             bottom_tile.Update(resolution);
-
-                            if (bottom_tile.InView)
+                            if (!bottom_tile.InView)
                             {
-                                if (bottom_tile.InSight)
-                                {
-                                    bottom_tile.Draw(spriteBatch, resolution, color);
-                                }
-                                else
-                                {
-                                    bottom_tile.Draw(spriteBatch, resolution, color * 0.95f);
-                                }
+                                continue;
+                            }
 
-                                if (Main.Game.Debugging)
+                            bottom_tile.Draw(spriteBatch, resolution, color);
+
+                            if (Main.Game.Debugging)
+                            {
+                                if (room_tiles != null &&
+                                    bottom_tile.Location != null)
                                 {
-                                    if (room_tiles != null &&
-                                        bottom_tile.Location != null)
+                                    Vector2 location = bottom_tile.Location.ToVector2;
+
+                                    Tile? room_tile = room_tiles.GetTile(location);
+                                    if (room_tile != null)
                                     {
-                                        Vector2 location = bottom_tile.Location.ToVector2;
-
-                                        Tile? room_tile = room_tiles.GetTile(location);
-                                        if (room_tile != null)
+                                        if (room_tile.Texture != null)
                                         {
-                                            if (room_tile.Texture != null)
+                                            room_tile.Update(resolution);
+                                            if (room_tile.InView)
                                             {
-                                                room_tile.Update(resolution);
-
-                                                if (room_tile.InView)
-                                                {
-                                                    room_tile.Draw(spriteBatch, resolution, color);
-                                                }
+                                                room_tile.Draw(spriteBatch, resolution, color);
                                             }
                                         }
                                     }
@@ -171,13 +164,9 @@ namespace Despicaville.Scenes
                                             {
                                                 WorldUtil.Animate_Effect(spriteBatch, effect_tile);
                                             }
-                                            else if (effect_tile.InSight)
-                                            {
-                                                effect_tile.Draw(spriteBatch, resolution, color);
-                                            }
                                             else
                                             {
-                                                effect_tile.Draw(spriteBatch, resolution, color * 0.95f);
+                                                effect_tile.Draw(spriteBatch, resolution, color);
                                             }
                                         }
                                     }
@@ -195,10 +184,14 @@ namespace Despicaville.Scenes
                     for (int i = 0; i < middle_count; i++)
                     {
                         Tile middle_tile = Handler.MiddleFurniture[i];
-                        middle_tile.Update(resolution);
 
-                        if (middle_tile.InView &&
-                            middle_tile.Name != null)
+                        middle_tile.Update(resolution);
+                        if (!middle_tile.InView)
+                        {
+                            continue;
+                        }
+
+                        if (middle_tile.Name != null)
                         {
                             if (middle_tile.Name.Contains("Tree"))
                             {
@@ -206,14 +199,7 @@ namespace Despicaville.Scenes
                             }
                             else
                             {
-                                if (middle_tile.InSight)
-                                {
-                                    middle_tile.Draw(spriteBatch, resolution, color);
-                                }
-                                else
-                                {
-                                    middle_tile.Draw(spriteBatch, resolution, color * 0.95f);
-                                }
+                                middle_tile.Draw(spriteBatch, resolution, color);
                             }
                         }
                     }
@@ -222,19 +208,14 @@ namespace Despicaville.Scenes
                     for (int i = 0; i < top_count; i++)
                     {
                         Tile top_tile = Handler.TopFurniture[i];
-                        top_tile.Update(resolution);
 
-                        if (top_tile.InView)
+                        top_tile.Update(resolution);
+                        if (!top_tile.InView)
                         {
-                            if (top_tile.InSight)
-                            {
-                                top_tile.Draw(spriteBatch, resolution, color);
-                            }
-                            else
-                            {
-                                top_tile.Draw(spriteBatch, resolution, color * 0.95f);
-                            }
+                            continue;
                         }
+
+                        top_tile.Draw(spriteBatch, resolution, color);
                     }
 
                     if (characters != null)
@@ -344,23 +325,35 @@ namespace Despicaville.Scenes
                         }
                     }
 
+                    Layer? vehicle_tiles = map.GetLayer("VehicleTiles");
+                    if (vehicle_tiles != null)
+                    {
+                        for (int i = 0; i < vehicle_tiles.Tiles.Count; i++)
+                        {
+                            Tile vehicle = vehicle_tiles.Tiles[i];
+
+                            vehicle.Update(resolution);
+                            if (!vehicle.InView)
+                            {
+                                continue;
+                            }
+
+                            vehicle.Draw(spriteBatch, resolution, color);
+                        }
+                    }
+
                     int trees_count = trees.Count;
                     for (int i = 0; i < trees_count; i++)
                     {
                         Tile tile = trees[i];
-                        tile.Update(resolution);
 
-                        if (tile.InView)
+                        tile.Update(resolution);
+                        if (!tile.InView)
                         {
-                            if (tile.InSight)
-                            {
-                                tile.Draw(spriteBatch, resolution, color);
-                            }
-                            else
-                            {
-                                tile.Draw(spriteBatch, resolution, color * 0.95f);
-                            }
+                            continue;
                         }
+
+                        tile.Draw(spriteBatch, resolution, color);
                     }
 
                     if (effect_tiles != null)
@@ -382,13 +375,9 @@ namespace Despicaville.Scenes
                                             {
                                                 WorldUtil.Animate_Effect(spriteBatch, effect_tile);
                                             }
-                                            else if (effect_tile.InSight)
-                                            {
-                                                effect_tile.Draw(spriteBatch, resolution, color);
-                                            }
                                             else
                                             {
-                                                effect_tile.Draw(spriteBatch, resolution, color * 0.95f);
+                                                effect_tile.Draw(spriteBatch, resolution, color);
                                             }
                                         }
                                     }
@@ -427,15 +416,17 @@ namespace Despicaville.Scenes
                         for (int i = 0; i < roof_count; i++)
                         {
                             Tile tile = roof_tiles.Tiles[i];
-                            tile.Update(resolution);
 
-                            if (tile.InView)
+                            tile.Update(resolution);
+                            if (!tile.InView)
                             {
-                                if (!tile.InSight &&
+                                //continue;
+                            }
+
+                            if (!tile.InSight &&
                                     RenderingManager.Lighting != null)
-                                {
-                                    tile.Draw(spriteBatch, resolution, RenderingManager.Lighting.DrawColor);
-                                }
+                            {
+                                tile.Draw(spriteBatch, resolution, RenderingManager.Lighting.DrawColor);
                             }
                         }
                     }
@@ -666,136 +657,194 @@ namespace Despicaville.Scenes
 
                 #region Move
 
-                if (InputManager.KeyDown("Up"))
+                if (Handler.Player.Location != null)
                 {
-                    if (Handler.Player.Running)
+                    Tile? vehicle = WorldUtil.GetVehicle(Handler.Player.Location);
+                    if (vehicle != null)
                     {
-                        Handler.Player.Job.Tasks.Add(new Move
+                        #region In Car
+
+                        if (InputManager.KeyDown("Up"))
                         {
-                            Name = "Run",
-                            Owner_Character = Handler.Player,
-                            StartTime = new TimeHandler(TimeManager.Now),
-                            Direction = Direction.North
-                        });
-                    }
-                    else if (Handler.Player.Crouching)
-                    {
-                        Handler.Player.Job.Tasks.Add(new Move
+                            Handler.Player.Job.Tasks.Add(new Drive
+                            {
+                                Name = "Drive",
+                                Owner_Character = Handler.Player,
+                                StartTime = new TimeHandler(TimeManager.Now),
+                                Direction = Direction.North
+                            });
+                        }
+                        else if (InputManager.KeyDown("Right"))
                         {
-                            Name = "Sneak",
-                            Owner_Character = Handler.Player,
-                            StartTime = new TimeHandler(TimeManager.Now),
-                            Direction = Direction.North
-                        });
+                            Handler.Player.Job.Tasks.Add(new Drive
+                            {
+                                Name = "Drive",
+                                Owner_Character = Handler.Player,
+                                StartTime = new TimeHandler(TimeManager.Now),
+                                Direction = Direction.East
+                            });
+                        }
+                        else if (InputManager.KeyDown("Down"))
+                        {
+                            Handler.Player.Job.Tasks.Add(new Drive
+                            {
+                                Name = "Drive",
+                                Owner_Character = Handler.Player,
+                                StartTime = new TimeHandler(TimeManager.Now),
+                                Direction = Direction.South
+                            });
+                        }
+                        else if (InputManager.KeyDown("Left"))
+                        {
+                            Handler.Player.Job.Tasks.Add(new Drive
+                            {
+                                Name = "Drive",
+                                Owner_Character = Handler.Player,
+                                StartTime = new TimeHandler(TimeManager.Now),
+                                Direction = Direction.West
+                            });
+                        }
+
+                        #endregion
                     }
                     else
                     {
-                        Handler.Player.Job.Tasks.Add(new Move
+                        #region On Foot
+
+                        if (InputManager.KeyDown("Up"))
                         {
-                            Name = "Walk",
-                            Owner_Character = Handler.Player,
-                            StartTime = new TimeHandler(TimeManager.Now),
-                            Direction = Direction.North
-                        });
-                    }
-                }
-                else if (InputManager.KeyDown("Right"))
-                {
-                    if (Handler.Player.Running)
-                    {
-                        Handler.Player.Job.Tasks.Add(new Move
+                            if (Handler.Player.Running)
+                            {
+                                Handler.Player.Job.Tasks.Add(new Move
+                                {
+                                    Name = "Run",
+                                    Owner_Character = Handler.Player,
+                                    StartTime = new TimeHandler(TimeManager.Now),
+                                    Direction = Direction.North
+                                });
+                            }
+                            else if (Handler.Player.Crouching)
+                            {
+                                Handler.Player.Job.Tasks.Add(new Move
+                                {
+                                    Name = "Sneak",
+                                    Owner_Character = Handler.Player,
+                                    StartTime = new TimeHandler(TimeManager.Now),
+                                    Direction = Direction.North
+                                });
+                            }
+                            else
+                            {
+                                Handler.Player.Job.Tasks.Add(new Move
+                                {
+                                    Name = "Walk",
+                                    Owner_Character = Handler.Player,
+                                    StartTime = new TimeHandler(TimeManager.Now),
+                                    Direction = Direction.North
+                                });
+                            }
+                        }
+                        else if (InputManager.KeyDown("Right"))
                         {
-                            Name = "Run",
-                            Owner_Character = Handler.Player,
-                            StartTime = new TimeHandler(TimeManager.Now),
-                            Direction = Direction.East
-                        });
-                    }
-                    else if (Handler.Player.Crouching)
-                    {
-                        Handler.Player.Job.Tasks.Add(new Move
+                            if (Handler.Player.Running)
+                            {
+                                Handler.Player.Job.Tasks.Add(new Move
+                                {
+                                    Name = "Run",
+                                    Owner_Character = Handler.Player,
+                                    StartTime = new TimeHandler(TimeManager.Now),
+                                    Direction = Direction.East
+                                });
+                            }
+                            else if (Handler.Player.Crouching)
+                            {
+                                Handler.Player.Job.Tasks.Add(new Move
+                                {
+                                    Name = "Sneak",
+                                    Owner_Character = Handler.Player,
+                                    StartTime = new TimeHandler(TimeManager.Now),
+                                    Direction = Direction.East
+                                });
+                            }
+                            else
+                            {
+                                Handler.Player.Job.Tasks.Add(new Move
+                                {
+                                    Name = "Walk",
+                                    Owner_Character = Handler.Player,
+                                    StartTime = new TimeHandler(TimeManager.Now),
+                                    Direction = Direction.East
+                                });
+                            }
+                        }
+                        else if (InputManager.KeyDown("Down"))
                         {
-                            Name = "Sneak",
-                            Owner_Character = Handler.Player,
-                            StartTime = new TimeHandler(TimeManager.Now),
-                            Direction = Direction.East
-                        });
-                    }
-                    else
-                    {
-                        Handler.Player.Job.Tasks.Add(new Move
+                            if (Handler.Player.Running)
+                            {
+                                Handler.Player.Job.Tasks.Add(new Move
+                                {
+                                    Name = "Run",
+                                    Owner_Character = Handler.Player,
+                                    StartTime = new TimeHandler(TimeManager.Now),
+                                    Direction = Direction.South
+                                });
+                            }
+                            else if (Handler.Player.Crouching)
+                            {
+                                Handler.Player.Job.Tasks.Add(new Move
+                                {
+                                    Name = "Sneak",
+                                    Owner_Character = Handler.Player,
+                                    StartTime = new TimeHandler(TimeManager.Now),
+                                    Direction = Direction.South
+                                });
+                            }
+                            else
+                            {
+                                Handler.Player.Job.Tasks.Add(new Move
+                                {
+                                    Name = "Walk",
+                                    Owner_Character = Handler.Player,
+                                    StartTime = new TimeHandler(TimeManager.Now),
+                                    Direction = Direction.South
+                                });
+                            }
+                        }
+                        else if (InputManager.KeyDown("Left"))
                         {
-                            Name = "Walk",
-                            Owner_Character = Handler.Player,
-                            StartTime = new TimeHandler(TimeManager.Now),
-                            Direction = Direction.East
-                        });
-                    }
-                }
-                else if (InputManager.KeyDown("Down"))
-                {
-                    if (Handler.Player.Running)
-                    {
-                        Handler.Player.Job.Tasks.Add(new Move
-                        {
-                            Name = "Run",
-                            Owner_Character = Handler.Player,
-                            StartTime = new TimeHandler(TimeManager.Now),
-                            Direction = Direction.South
-                        });
-                    }
-                    else if (Handler.Player.Crouching)
-                    {
-                        Handler.Player.Job.Tasks.Add(new Move
-                        {
-                            Name = "Sneak",
-                            Owner_Character = Handler.Player,
-                            StartTime = new TimeHandler(TimeManager.Now),
-                            Direction = Direction.South
-                        });
-                    }
-                    else
-                    {
-                        Handler.Player.Job.Tasks.Add(new Move
-                        {
-                            Name = "Walk",
-                            Owner_Character = Handler.Player,
-                            StartTime = new TimeHandler(TimeManager.Now),
-                            Direction = Direction.South
-                        });
-                    }
-                }
-                else if (InputManager.KeyDown("Left"))
-                {
-                    if (Handler.Player.Running)
-                    {
-                        Handler.Player.Job.Tasks.Add(new Move
-                        {
-                            Name = "Run",
-                            Owner_Character = Handler.Player,
-                            StartTime = new TimeHandler(TimeManager.Now),
-                            Direction = Direction.West
-                        });
-                    }
-                    else if (Handler.Player.Crouching)
-                    {
-                        Handler.Player.Job.Tasks.Add(new Move
-                        {
-                            Name = "Sneak",
-                            Owner_Character = Handler.Player,
-                            StartTime = new TimeHandler(TimeManager.Now),
-                            Direction = Direction.West
-                        });
-                    }
-                    else
-                    {
-                        Handler.Player.Job.Tasks.Add(new Move
-                        {
-                            Name = "Walk",
-                            Owner_Character = Handler.Player,
-                            StartTime = new TimeHandler(TimeManager.Now),
-                            Direction = Direction.West
-                        });
+                            if (Handler.Player.Running)
+                            {
+                                Handler.Player.Job.Tasks.Add(new Move
+                                {
+                                    Name = "Run",
+                                    Owner_Character = Handler.Player,
+                                    StartTime = new TimeHandler(TimeManager.Now),
+                                    Direction = Direction.West
+                                });
+                            }
+                            else if (Handler.Player.Crouching)
+                            {
+                                Handler.Player.Job.Tasks.Add(new Move
+                                {
+                                    Name = "Sneak",
+                                    Owner_Character = Handler.Player,
+                                    StartTime = new TimeHandler(TimeManager.Now),
+                                    Direction = Direction.West
+                                });
+                            }
+                            else
+                            {
+                                Handler.Player.Job.Tasks.Add(new Move
+                                {
+                                    Name = "Walk",
+                                    Owner_Character = Handler.Player,
+                                    StartTime = new TimeHandler(TimeManager.Now),
+                                    Direction = Direction.West
+                                });
+                            }
+                        }
+
+                        #endregion
                     }
                 }
 
@@ -969,6 +1018,12 @@ namespace Despicaville.Scenes
                                 Tile? interaction_tile = null;
 
                                 Map map = World.Maps[0];
+
+                                Tile? vehicle = WorldUtil.GetVehicle(location);
+                                if (vehicle != null)
+                                {
+                                    interaction_tile = vehicle;
+                                }
 
                                 Layer? top_tiles = map.GetLayer("TopTiles");
                                 Tile? top_tile = top_tiles?.GetTile(location.ToVector2);
@@ -1217,6 +1272,7 @@ namespace Despicaville.Scenes
                         if (task.Name == "Sneak" ||
                             task.Name == "Walk" ||
                             task.Name == "Run" ||
+                            task.Name == "Drive" ||
                             task.Name == "Push")
                         {
                             Handler.Player.Job.Update(TimeManager.Now);

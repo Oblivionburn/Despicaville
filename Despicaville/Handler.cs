@@ -65,13 +65,12 @@ namespace Despicaville
         public static Tile? Interaction_Tile = null;
         public static Character? Interaction_Character = null;
 
+        public static int light_tile_distance = 4;
+        public static float light_radius = 0;
+        public static Point light_resolution;
         public static int light_count = 0;
         public static List<Vector2> lights = [];
         public static List<Vector4> light_colors = [];
-        public static float light_radius = 0;
-
-        public static Dictionary<Vector2, List<Tile>> light_maps = [];
-        public static List<Tile> static_lights = [];
         public static List<Tile> dynamic_lights = [];
 
         public static Dictionary<long, List<Tile>> VisibleTiles = [];
@@ -180,6 +179,8 @@ namespace Despicaville
 
             string[] sounds =
             [
+                "CarClose",
+                "CarOpen",
                 "Click",
                 "DoorClose",
                 "DoorOpen",

@@ -2,7 +2,7 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0-windows</TargetFramework>
-	<Version>0.5.1.5</Version>
+	<Version>0.5.1.6</Version>
     <RollForward>Major</RollForward>
     <PublishReadyToRun>false</PublishReadyToRun>
     <TieredCompilation>false</TieredCompilation>
@@ -25,7 +25,7 @@
     <None Include="bin\Debug\net8.0-windows\Despicaville.ico" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="MonoGame.Framework.WindowsDX" Version="3.8.5" />
-    <PackageReference Include="OP_Engine" Version="1.1.2.1" />
+    <PackageReference Include="MonoGame.Framework.WindowsDX" Version="3.8.6.1" />
+    <PackageReference Include="OP_Engine" Version="1.1.2.3" />
   </ItemGroup>
 </Project>

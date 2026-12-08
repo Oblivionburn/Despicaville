@@ -70,13 +70,13 @@ namespace Despicaville.Util
                         if (reader.Value == "True")
                         {
                             Main.Game.ScreenType = ScreenType.BorderlessFullscreen;
-                            Main.Game.ResetScreen();
+                            Main.Game.RaiseResetScreen();
                         }
                         else
                         {
                             Main.Game.ScreenType = ScreenType.Windowed;
                             Main.Game.Form.WindowState = FormWindowState.Normal;
-                            Main.Game.ResetScreen();
+                            Main.Game.RaiseResetScreen();
                         }
                         break;
 

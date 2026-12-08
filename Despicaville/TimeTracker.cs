@@ -93,6 +93,7 @@ namespace Despicaville
                 if (playerTask.Name != "Sneak" &&
                     playerTask.Name != "Walk" &&
                     playerTask.Name != "Run" &&
+                    playerTask.Name != "Drive" &&
                     playerTask.Name != "Push")
                 {
                     Handler.Player?.Job.Update(TimeManager.Now);

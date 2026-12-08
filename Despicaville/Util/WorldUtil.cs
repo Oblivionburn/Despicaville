@@ -11,7 +11,7 @@ using OP_Engine.Scenes;
 using OP_Engine.Enums;
 using OP_Engine.Time;
 using OP_Engine.Inputs;
-
+ 
 namespace Despicaville.Util
 {
     public static class WorldUtil
@@ -41,10 +41,10 @@ namespace Despicaville.Util
             if (destination.X < bottom_tiles.Columns && destination.X >= 0 &&
                 destination.Y < bottom_tiles.Rows && destination.Y >= 0)
             {
-                Tile? current = bottom_tiles.GetTile(destination.ToVector2);
-                if (current != null)
+                Tile? bottom_tile = bottom_tiles.GetTile(destination.ToVector2);
+                if (bottom_tile != null)
                 {
-                    if (current.BlocksMovement)
+                    if (bottom_tile.BlocksMovement)
                     {
                         return false;
                     }
@@ -92,6 +92,13 @@ namespace Despicaville.Util
                 {
                     return false;
                 }
+            }
+
+            //Check vehicles
+            Tile? vehicle = GetVehicle(destination);
+            if (vehicle != null)
+            {
+                return false;
             }
 
             if (Handler.Pull &&
@@ -214,6 +221,227 @@ namespace Despicaville.Util
                 }
 
                 #endregion
+            }
+
+            return true;
+        }
+
+        public static bool CanDrive(Character character, Map map, Location destination, Direction direction)
+        {
+            Layer? bottom_tiles = map.GetLayer("BottomTiles");
+            if (bottom_tiles == null)
+            {
+                return false;
+            }
+
+            float Y = destination.Y;
+            float X = destination.X;
+
+            switch (direction)
+            {
+                case Direction.North:
+                    #region North
+
+                    Y--;
+
+                    for (float x = X - 1; x <= X + 1; x++)
+                    {
+                        Location newDestination = new(x, Y);
+
+                        //Check bottom tiles
+                        if (x < bottom_tiles.Columns && x >= 0 &&
+                            Y < bottom_tiles.Rows && Y >= 0)
+                        {
+                            Tile? bottom_tile = bottom_tiles.GetTile(newDestination.ToVector2);
+                            if (bottom_tile != null)
+                            {
+                                if (bottom_tile.BlocksMovement)
+                                {
+                                    return false;
+                                }
+                            }
+                        }
+
+                        //Check furniture
+                        List<Tile> furniture = GetFurniture_Nearby(character, newDestination, 3);
+
+                        Tile? middle_tile = GetFurniture(furniture, newDestination);
+                        if (middle_tile != null &&
+                            middle_tile.BlocksMovement)
+                        {
+                            return false;
+                        }
+
+                        //Check characters
+                        Character? other = GetCharacter(newDestination, false);
+                        if (other != null)
+                        {
+                            return false;
+                        }
+
+                        //Check vehicles
+                        Tile? vehicle = GetVehicle(newDestination);
+                        if (vehicle != null)
+                        {
+                            return false;
+                        }
+                    }
+
+                    #endregion
+                    break;
+
+                case Direction.East:
+                    #region East
+
+                    X++;
+
+                    for (float y = Y - 1; y <= Y + 1; y++)
+                    {
+                        Location newDestination = new(X, y);
+
+                        //Check bottom tiles
+                        if (X < bottom_tiles.Columns && X >= 0 &&
+                            y < bottom_tiles.Rows && y >= 0)
+                        {
+                            Tile? bottom_tile = bottom_tiles.GetTile(newDestination.ToVector2);
+                            if (bottom_tile != null)
+                            {
+                                if (bottom_tile.BlocksMovement)
+                                {
+                                    return false;
+                                }
+                            }
+                        }
+
+                        //Check furniture
+                        List<Tile> furniture = GetFurniture_Nearby(character, newDestination, 3);
+
+                        Tile? middle_tile = GetFurniture(furniture, newDestination);
+                        if (middle_tile != null &&
+                            middle_tile.BlocksMovement)
+                        {
+                            return false;
+                        }
+
+                        //Check characters
+                        Character? other = GetCharacter(newDestination, false);
+                        if (other != null)
+                        {
+                            return false;
+                        }
+
+                        //Check vehicles
+                        Tile? vehicle = GetVehicle(newDestination);
+                        if (vehicle != null)
+                        {
+                            return false;
+                        }
+                    }
+
+                    #endregion
+                    break;
+
+                case Direction.South:
+                    #region South
+
+                    Y++;
+
+                    for (float x = X - 1; x <= X + 1; x++)
+                    {
+                        Location newDestination = new(x, Y);
+
+                        //Check bottom tiles
+                        if (x < bottom_tiles.Columns && x >= 0 &&
+                            Y < bottom_tiles.Rows && Y >= 0)
+                        {
+                            Tile? bottom_tile = bottom_tiles.GetTile(newDestination.ToVector2);
+                            if (bottom_tile != null)
+                            {
+                                if (bottom_tile.BlocksMovement)
+                                {
+                                    return false;
+                                }
+                            }
+                        }
+
+                        //Check furniture
+                        List<Tile> furniture = GetFurniture_Nearby(character, newDestination, 3);
+
+                        Tile? middle_tile = GetFurniture(furniture, newDestination);
+                        if (middle_tile != null &&
+                            middle_tile.BlocksMovement)
+                        {
+                            return false;
+                        }
+
+                        //Check characters
+                        Character? other = GetCharacter(newDestination, false);
+                        if (other != null)
+                        {
+                            return false;
+                        }
+
+                        //Check vehicles
+                        Tile? vehicle = GetVehicle(newDestination);
+                        if (vehicle != null)
+                        {
+                            return false;
+                        }
+                    }
+
+                    #endregion
+                    break;
+
+                case Direction.West:
+                    #region West
+
+                    X--;
+
+                    for (float y = Y - 1; y <= Y + 1; y++)
+                    {
+                        Location newDestination = new(X, y);
+
+                        //Check bottom tiles
+                        if (X < bottom_tiles.Columns && X >= 0 &&
+                            y < bottom_tiles.Rows && y >= 0)
+                        {
+                            Tile? bottom_tile = bottom_tiles.GetTile(newDestination.ToVector2);
+                            if (bottom_tile != null)
+                            {
+                                if (bottom_tile.BlocksMovement)
+                                {
+                                    return false;
+                                }
+                            }
+                        }
+
+                        //Check furniture
+                        List<Tile> furniture = GetFurniture_Nearby(character, newDestination, 3);
+
+                        Tile? middle_tile = GetFurniture(furniture, newDestination);
+                        if (middle_tile != null &&
+                            middle_tile.BlocksMovement)
+                        {
+                            return false;
+                        }
+
+                        //Check characters
+                        Character? other = GetCharacter(newDestination, false);
+                        if (other != null)
+                        {
+                            return false;
+                        }
+
+                        //Check vehicles
+                        Tile? vehicle = GetVehicle(newDestination);
+                        if (vehicle != null)
+                        {
+                            return false;
+                        }
+                    }
+
+                    #endregion
+                    break;
             }
 
             return true;
@@ -844,6 +1072,50 @@ namespace Despicaville.Util
             return characters;
         }
 
+        public static Tile? GetVehicle(Location location)
+        {
+            Map? map = GetMap();
+            if (map == null)
+            {
+                return null;
+            }
+
+            Layer? vehicles = map.GetLayer("VehicleTiles");
+            if (vehicles == null)
+            {
+                return null;
+            }
+
+            int count = vehicles.Tiles.Count;
+            for (int i = 0; i < count; i++)
+            {
+                Tile vehicle = vehicles.Tiles[i];
+                if (vehicle.Location == null)
+                {
+                    continue;
+                }
+
+                float min_y = vehicle.Location.Y - 1;
+                float max_y = min_y + 2;
+                float min_x = vehicle.Location.X - 1;
+                float max_x = min_x + 2;
+
+                for (float y = min_y; y <= max_y; y++)
+                {
+                    for (float x = min_x; x <= max_x; x++)
+                    {
+                        if (location.X == x &&
+                            location.Y == y)
+                        {
+                            return vehicle;
+                        }
+                    }
+                }
+            }
+
+            return null;
+        }
+
         public static Map? GetRoom(Character character)
         {
             if (character.Location == null)
@@ -1026,17 +1298,20 @@ namespace Despicaville.Util
         {
             List<Tile> furniture = [];
 
-            Layer? middle_tiles = character.Map?.GetLayer("MiddleTiles");
+            Map? map = GetMap();
+            Layer? middle_tiles = map?.GetLayer("MiddleTiles");
             if (middle_tiles == null)
             {
                 return furniture;
             }
 
-            int block_x = (int)(location.X / 20) * 20;
-            int block_y = (int)(location.Y / 20) * 20;
+            //int block_x = (int)(location.X / 20) * 20;
+            //int block_y = (int)(location.Y / 20) * 20;
 
-            float loc_x = location.X - block_x;
-            float loc_y = location.Y - block_y;
+            //float loc_x = location.X - block_x;
+            //float loc_y = location.Y - block_y;
+            float loc_x = location.X;
+            float loc_y = location.Y;
 
             float min_y = loc_y - distance;
             float max_y = loc_y + distance;
@@ -1533,7 +1808,7 @@ namespace Despicaville.Util
             {
                 return "lamp";
             }
-            else if (tile.Name.Contains("StreetLight"))
+            else if (tile.Name.Contains("Street Light"))
             {
                 return "street light";
             }
@@ -1635,10 +1910,6 @@ namespace Despicaville.Util
             {
                 return "tree";
             }
-            else if (tile.Name.Contains("Police"))
-            {
-                return "police car";
-            }
             else if (tile.Name.Contains("Wall"))
             {
                 return "wall";
@@ -1678,6 +1949,10 @@ namespace Despicaville.Util
             else if (tile.Name.Contains("Wall"))
             {
                 return "wall";
+            }
+            else if (tile.Name == "Police Car")
+            {
+                return "police car";
             }
 
             return null;
@@ -2893,1637 +3168,6 @@ namespace Despicaville.Util
                 Rectangle region = new((int)(tile.Region.X + (tile.Region.Width / 2)), (int)(tile.Region.Y + (tile.Region.Height / 2)), (int)tile.Region.Width, (int)tile.Region.Height);
                 spriteBatch.Draw(tile.Texture, region, tile.Image, Color.White, rotation, new Vector2(tile.Texture.Height / 2, tile.Texture.Height / 2), SpriteEffects.None, 0);
             }
-        }
-
-        public static void AutoTile(Layer layer, string type, string base_type)
-        {
-            foreach (Tile tile in layer.Tiles)
-            {
-                if (string.IsNullOrEmpty(tile.Type) ||
-                    string.IsNullOrEmpty(tile.Name))
-                {
-                    continue;
-                }
-
-                if (tile.Type.Contains(type))
-                {
-                    List<string> Directions = TypeAround(tile.Location, layer, base_type);
-
-                    #region 8 Tiles
-
-                    if (Directions.Contains("North") &&
-                        Directions.Contains("East") &&
-                        Directions.Contains("South") &&
-                        Directions.Contains("West") &&
-                        Directions.Contains("NorthEast") &&
-                        Directions.Contains("NorthWest") &&
-                        Directions.Contains("SouthEast") &&
-                        Directions.Contains("SouthWest"))
-                    {
-                        tile.Name = type + "_Open";
-                    }
-
-                    #endregion
-
-                    #region 7 Tiles
-
-                    else if (Directions.Contains("East") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("SouthEast") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        //No North
-                        tile.Name = type + "_Open_S";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("SouthEast") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        //No East
-                        tile.Name = type + "_Open_W";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("SouthEast") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        //No South
-                        tile.Name = type + "_Open_N";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("SouthEast") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        //No West
-                        tile.Name = type + "_Open_E";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("SouthEast") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        //No NorthEast
-                        tile.Name = type + "_Open_NE";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("SouthEast") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        //No NorthWest
-                        tile.Name = type + "_Open_NW";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        //No SouthEast
-                        tile.Name = type + "_Open_SE";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        //No SouthWest
-                        tile.Name = type + "_Open_SW";
-                    }
-
-                    #endregion
-
-                    #region 6 Tiles
-
-                    else if (Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("SouthEast") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        //No North or East
-                        tile.Name = type + "_OpenCorner_NE";
-                    }
-                    else if (Directions.Contains("West") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("SouthEast") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        //No North or South
-                        tile.Name = type + "_WE";
-                    }
-                    else if (Directions.Contains("East") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("SouthEast") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        //No North or West
-                        tile.Name = type + "_OpenCorner_NW";
-                    }
-                    else if (Directions.Contains("East") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("SouthEast") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        //No North or NorthEast
-                        tile.Name = type + "_Open_S";
-                    }
-                    else if (Directions.Contains("East") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("SouthEast") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        //No North or NorthWest
-                        tile.Name = type + "_Open_S";
-                    }
-                    else if (Directions.Contains("East") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        //No North or SouthEast
-                        tile.Name = type + "_Open_S";
-                    }
-                    else if (Directions.Contains("East") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        //No North or SouthWest
-                        tile.Name = type + "_Open_S";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("SouthEast") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        //No East or West
-                        tile.Name = type + "_NS";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("SouthEast") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        //No East or South
-                        tile.Name = type + "_OpenCorner_SE";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("SouthEast") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        //No East or NorthEast
-                        tile.Name = type + "_Open_W";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("SouthEast") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        //No East or NorthWest
-                        tile.Name = type + "_OpenT_WN";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        //No East or SouthEast
-                        tile.Name = type + "_Open_W";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("SouthEast") &&
-                             Directions.Contains("NorthWest"))
-                    {
-                        //No East or SouthWest
-                        tile.Name = type + "_OpenT_WS";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("SouthEast") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        //No South or NorthEast
-                        tile.Name = type + "_OpenT_NE";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("SouthEast") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        //No South or NorthWest
-                        tile.Name = type + "_OpenT_NW";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        //No South or SouthEast
-                        tile.Name = type + "_Open_N";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        //No South or SouthWest
-                        tile.Name = type + "_Open_N";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("SouthEast") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        //No West or NorthEast
-                        tile.Name = type + "_Open_E";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("SouthEast") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        //No West or NorthWest
-                        tile.Name = type + "_Open_E";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        //No West or SouthEast
-                        tile.Name = type + "_OpenT_ES";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        //No West or SouthWest
-                        tile.Name = type + "_Open_E";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("SouthEast") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        //No NorthEast or NorthWest
-                        tile.Name = type + "_OpenT_S";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        //No NorthEast or SouthEast
-                        tile.Name = type + "_OpenT_W";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        //No NorthEast or SouthWest
-                        tile.Name = type + "_Open_NW_SE";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("NorthWest"))
-                    {
-                        //No SouthEast or SouthWest
-                        tile.Name = type + "_OpenT_N";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        //No SouthEast or NorthWest
-                        tile.Name = type + "_Open_SW_NE";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        //No SouthWest or NorthWest
-                        tile.Name = type + "_OpenT_E";
-                    }
-
-                    #endregion
-
-                    #region 5 Tiles
-
-                    else if (Directions.Contains("East") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("SouthEast") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        tile.Name = type + "_Open_S";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("SouthWest") &&
-                             Directions.Contains("NorthWest"))
-                    {
-                        tile.Name = type + "_Open_W";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("NorthWest"))
-                    {
-                        tile.Name = type + "_Open_N";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_Open_E";
-                    }
-                    else if (Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("SouthEast") &&
-                             Directions.Contains("SouthWest") &&
-                             Directions.Contains("NorthWest"))
-                    {
-                        tile.Name = type + "_OpenCorner_NE";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("SouthWest") &&
-                             Directions.Contains("NorthWest"))
-                    {
-                        tile.Name = type + "_OpenCorner_SE";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("SouthEast") &&
-                             Directions.Contains("NorthWest"))
-                    {
-                        tile.Name = type + "_OpenCorner_SW";
-                    }
-                    else if (Directions.Contains("East") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("SouthEast") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        tile.Name = type + "_OpenCorner_NW";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("SouthWest") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_End_S";
-                    }
-                    else if (Directions.Contains("East") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("SouthWest") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_End_W";
-                    }
-                    else if (Directions.Contains("South") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("SouthWest") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_End_N";
-                    }
-                    else if (Directions.Contains("West") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("SouthWest") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_End_E";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_OpenT_NW";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        tile.Name = type + "_OpenT_NE";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("NorthEast"))
-                    {
-                        tile.Name = type + "_OpenT_ES";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("SouthWest") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_OpenT_EN";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("SouthWest") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_OpenT_WN";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("NorthEast"))
-                    {
-                        tile.Name = type + "_OpenT_WS";
-                    }
-                    else if (Directions.Contains("East") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        tile.Name = type + "_OpenT_SE";
-                    }
-                    else if (Directions.Contains("East") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_OpenT_SW";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthEast"))
-                    {
-                        tile.Name = type + "_OpenCross_NE";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_OpenCross_SE";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthWest"))
-                    {
-                        tile.Name = type + "_OpenCross_NW";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        tile.Name = type + "_OpenCross_SW";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_OpenT_WS";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        tile.Name = type + "_OpenT_WN";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        tile.Name = type + "_OpenT_ES";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_OpenT_EN";
-                    }
-                    else if (Directions.Contains("East") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_OpenT_SW";
-                    }
-                    else if (Directions.Contains("East") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        tile.Name = type + "_OpenT_SE";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        tile.Name = type + "_OpenT_NW";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_OpenT_NE";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_TSection_W";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("SouthWest") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_TSection_N";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        tile.Name = type + "_TSection_E";
-                    }
-                    else if (Directions.Contains("East") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("NorthEast"))
-                    {
-                        tile.Name = type + "_TSection_S";
-                    }
-
-                    #endregion
-
-                    #region 4 Tiles
-
-                    else if (Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("SouthEast") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        tile.Name = type + "_OpenCorner_NE";
-                    }
-                    else if (Directions.Contains("East") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("SouthEast") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        tile.Name = type + "_OpenCorner_NW";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("SouthWest") &&
-                             Directions.Contains("NorthWest"))
-                    {
-                        tile.Name = type + "_OpenCorner_SE";
-                    }
-                    else if (Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("SouthWest") &&
-                             Directions.Contains("NorthWest"))
-                    {
-                        tile.Name = type + "_OpenCorner_NE";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("NorthWest"))
-                    {
-                        tile.Name = type + "_OpenCorner_SW";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("NorthWest"))
-                    {
-                        tile.Name = type + "_OpenCorner_SE";
-                    }
-                    else if (Directions.Contains("East") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_OpenCorner_NW";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_OpenCorner_SW";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("NorthWest"))
-                    {
-                        tile.Name = type + "_NS";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("SouthEast") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        tile.Name = type + "_NS";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_NS";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        tile.Name = type + "_NS";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        tile.Name = type + "_NS";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_NS";
-                    }
-                    else if (Directions.Contains("NorthEast") &&
-                             Directions.Contains("SouthEast") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        if (type == "Blood")
-                        {
-                            tile.Name = "Rock";
-                        }
-                        else if (type == "Water" ||
-                                 type.Contains("Road"))
-                        {
-                            tile.Name = "Grass";
-                        }
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthWest"))
-                    {
-                        tile.Name = type + "_OpenT_NE";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("NorthEast"))
-                    {
-                        tile.Name = type + "_OpenT_ES";
-                    }
-                    else if (Directions.Contains("West") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_OpenT_SW";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        tile.Name = type + "_OpenT_WN";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthWest"))
-                    {
-                        tile.Name = type + "_OpenT_WS";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_OpenT_EN";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("NorthEast"))
-                    {
-                        tile.Name = type + "_OpenT_NW";
-                    }
-                    else if (Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        tile.Name = type + "_OpenT_SE";
-                    }
-                    else if (Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_OpenT_SW";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_Corner_SE";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        tile.Name = type + "_Corner_SW";
-                    }
-                    else if (Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_Corner_NE";
-                    }
-                    else if (Directions.Contains("South") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        tile.Name = type + "_Corner_NW";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_OpenCorner_SE";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        tile.Name = type + "_OpenCorner_SW";
-                    }
-                    else if (Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("SouthWest") &&
-                             Directions.Contains("NorthEast"))
-                    {
-                        tile.Name = type + "_OpenCorner_NE";
-                    }
-                    else if (Directions.Contains("South") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("SouthEast") &&
-                             Directions.Contains("NorthWest"))
-                    {
-                        tile.Name = type + "_OpenCorner_NW";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_TSection_N";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        tile.Name = type + "_TSection_N";
-                    }
-                    else if (Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("NorthWest"))
-                    {
-                        tile.Name = type + "_TSection_S";
-                    }
-                    else if (Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("NorthEast"))
-                    {
-                        tile.Name = type + "_TSection_S";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthEast"))
-                    {
-                        tile.Name = type + "_TSection_W";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_TSection_W";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("NorthWest"))
-                    {
-                        tile.Name = type + "_TSection_E";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        tile.Name = type + "_TSection_E";
-                    }
-                    else if (Directions.Contains("West") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_WE";
-                    }
-                    else if (Directions.Contains("West") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        tile.Name = type + "_WE";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("West"))
-                    {
-                        tile.Name = type + "_Cross";
-                    }
-
-                    #endregion
-
-                    #region 3 Tiles
-
-                    else if (Directions.Contains("South") &&
-                             Directions.Contains("SouthEast") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        tile.Name = type + "_End_N";
-                    }
-                    else if (Directions.Contains("West") &&
-                             Directions.Contains("SouthWest") &&
-                             Directions.Contains("NorthWest"))
-                    {
-                        tile.Name = type + "_End_E";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("NorthWest"))
-                    {
-                        tile.Name = type + "_End_S";
-                    }
-                    else if (Directions.Contains("East") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_End_W";
-                    }
-                    else if (Directions.Contains("West") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_WE";
-                    }
-                    else if (Directions.Contains("West") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        tile.Name = type + "_WE";
-                    }
-                    else if (Directions.Contains("West") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("NorthEast"))
-                    {
-                        tile.Name = type + "_WE";
-                    }
-                    else if (Directions.Contains("West") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("NorthWest"))
-                    {
-                        tile.Name = type + "_WE";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("NorthWest"))
-                    {
-                        tile.Name = type + "_NS";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("NorthEast"))
-                    {
-                        tile.Name = type + "_NS";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        tile.Name = type + "_NS";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_NS";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("NorthEast"))
-                    {
-                        tile.Name = type + "_OpenCorner_SW";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_Corner_SW";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("NorthWest"))
-                    {
-                        tile.Name = type + "_Corner_SW";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        tile.Name = type + "_Corner_SW";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthWest"))
-                    {
-                        tile.Name = type + "_OpenCorner_SE";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthEast"))
-                    {
-                        tile.Name = type + "_Corner_SE";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        tile.Name = type + "_Corner_SE";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_Corner_SE";
-                    }
-                    else if (Directions.Contains("South") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("NorthWest"))
-                    {
-                        tile.Name = type + "_Corner_NW";
-                    }
-                    else if (Directions.Contains("South") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("NorthEast"))
-                    {
-                        tile.Name = type + "_Corner_NW";
-                    }
-                    else if (Directions.Contains("South") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        tile.Name = type + "_Corner_NW";
-                    }
-                    else if (Directions.Contains("South") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_OpenCorner_NW";
-                    }
-                    else if (Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthWest"))
-                    {
-                        tile.Name = type + "_Corner_NE";
-                    }
-                    else if (Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("NorthEast"))
-                    {
-                        tile.Name = type + "_Corner_NE";
-                    }
-                    else if (Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        tile.Name = type + "_OpenCorner_NE";
-                    }
-                    else if (Directions.Contains("South") &&
-                             Directions.Contains("West") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_Corner_NE";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("SouthWest") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_End_S";
-                    }
-                    else if (Directions.Contains("East") &&
-                             Directions.Contains("SouthWest") &&
-                             Directions.Contains("NorthWest"))
-                    {
-                        tile.Name = type + "_End_W";
-                    }
-                    else if (Directions.Contains("South") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("NorthWest"))
-                    {
-                        tile.Name = type + "_End_N";
-                    }
-                    else if (Directions.Contains("West") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_End_E";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("West"))
-                    {
-                        tile.Name = type + "_TSection_N";
-                    }
-                    else if (Directions.Contains("South") &&
-                             Directions.Contains("East") &&
-                             Directions.Contains("West"))
-                    {
-                        tile.Name = type + "_TSection_S";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("West"))
-                    {
-                        tile.Name = type + "_TSection_W";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("South") &&
-                             Directions.Contains("East"))
-                    {
-                        tile.Name = type + "_TSection_E";
-                    }
-                    else if (Directions.Contains("West") &&
-                             Directions.Contains("SouthWest") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_End_E";
-                    }
-                    else if (Directions.Contains("West") &&
-                             Directions.Contains("SouthWest") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_End_E";
-                    }
-                    else if (Directions.Contains("West") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("NorthEast"))
-                    {
-                        tile.Name = type + "_End_E";
-                    }
-                    else if (Directions.Contains("East") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("NorthEast"))
-                    {
-                        tile.Name = type + "_End_W";
-                    }
-                    else if (Directions.Contains("East") &&
-                             Directions.Contains("SouthWest") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_End_W";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_End_S";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        tile.Name = type + "_End_S";
-                    }
-                    else if (Directions.Contains("South") &&
-                             Directions.Contains("NorthWest") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        tile.Name = type + "_End_N";
-                    }
-                    else if (Directions.Contains("South") &&
-                             Directions.Contains("NorthEast") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_End_N";
-                    }
-
-                    #endregion
-
-                    #region 2 Tiles
-
-                    else if (Directions.Contains("South") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        tile.Name = type + "_End_N";
-                    }
-                    else if (Directions.Contains("South") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_End_N";
-                    }
-                    else if (Directions.Contains("SouthEast") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        if (type == "Blood")
-                        {
-                            tile.Name = "Rock";
-                        }
-                        else if (type == "Water" ||
-                                 type.Contains("Road"))
-                        {
-                            tile.Name = "Grass";
-                        }
-                    }
-                    else if (Directions.Contains("West") &&
-                             Directions.Contains("NorthWest"))
-                    {
-                        tile.Name = type + "_End_E";
-                    }
-                    else if (Directions.Contains("West") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        tile.Name = type + "_End_E";
-                    }
-                    else if (Directions.Contains("SouthWest") &&
-                             Directions.Contains("NorthWest"))
-                    {
-                        if (type == "Blood")
-                        {
-                            tile.Name = "Rock";
-                        }
-                        else if (type == "Water" ||
-                                 type.Contains("Road"))
-                        {
-                            tile.Name = "Grass";
-                        }
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("NorthWest"))
-                    {
-                        tile.Name = type + "_End_S";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("NorthEast"))
-                    {
-                        tile.Name = type + "_End_S";
-                    }
-                    else if (Directions.Contains("NorthEast") &&
-                             Directions.Contains("NorthWest"))
-                    {
-                        if (type == "Blood")
-                        {
-                            tile.Name = "Rock";
-                        }
-                        else if (type == "Water" ||
-                                 type.Contains("Road"))
-                        {
-                            tile.Name = "Grass";
-                        }
-                    }
-                    else if (Directions.Contains("East") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_End_W";
-                    }
-                    else if (Directions.Contains("East") &&
-                             Directions.Contains("NorthEast"))
-                    {
-                        tile.Name = type + "_End_W";
-                    }
-                    else if (Directions.Contains("NorthEast") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        if (type == "Blood")
-                        {
-                            tile.Name = "Rock";
-                        }
-                        else if (type == "Water" ||
-                                 type.Contains("Road"))
-                        {
-                            tile.Name = "Grass";
-                        }
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("East"))
-                    {
-                        tile.Name = type + "_Corner_SW";
-                    }
-                    else if (Directions.Contains("East") &&
-                             Directions.Contains("South"))
-                    {
-                        tile.Name = type + "_Corner_NW";
-                    }
-                    else if (Directions.Contains("South") &&
-                             Directions.Contains("West"))
-                    {
-                        tile.Name = type + "_Corner_NE";
-                    }
-                    else if (Directions.Contains("West") &&
-                             Directions.Contains("North"))
-                    {
-                        tile.Name = type + "_Corner_SE";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("South"))
-                    {
-                        tile.Name = type + "_NS";
-                    }
-                    else if (Directions.Contains("West") &&
-                             Directions.Contains("East"))
-                    {
-                        tile.Name = type + "_WE";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("NorthEast"))
-                    {
-                        tile.Name = type + "_End_S";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("NorthWest"))
-                    {
-                        tile.Name = type + "_End_S";
-                    }
-                    else if (Directions.Contains("South") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        tile.Name = type + "_End_N";
-                    }
-                    else if (Directions.Contains("South") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_End_N";
-                    }
-                    else if (Directions.Contains("East") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_End_W";
-                    }
-                    else if (Directions.Contains("East") &&
-                             Directions.Contains("NorthEast"))
-                    {
-                        tile.Name = type + "_End_W";
-                    }
-                    else if (Directions.Contains("West") &&
-                             Directions.Contains("NorthWest"))
-                    {
-                        tile.Name = type + "_End_E";
-                    }
-                    else if (Directions.Contains("West") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        tile.Name = type + "_End_E";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        tile.Name = type + "_End_S";
-                    }
-                    else if (Directions.Contains("North") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_End_S";
-                    }
-                    else if (Directions.Contains("South") &&
-                             Directions.Contains("NorthWest"))
-                    {
-                        tile.Name = type + "_End_N";
-                    }
-                    else if (Directions.Contains("South") &&
-                             Directions.Contains("NorthEast"))
-                    {
-                        tile.Name = type + "_End_N";
-                    }
-                    else if (Directions.Contains("West") &&
-                             Directions.Contains("NorthEast"))
-                    {
-                        tile.Name = type + "_End_E";
-                    }
-                    else if (Directions.Contains("West") &&
-                             Directions.Contains("SouthEast"))
-                    {
-                        tile.Name = type + "_End_E";
-                    }
-                    else if (Directions.Contains("East") &&
-                             Directions.Contains("SouthWest"))
-                    {
-                        tile.Name = type + "_End_W";
-                    }
-                    else if (Directions.Contains("East") &&
-                             Directions.Contains("NorthWest"))
-                    {
-                        tile.Name = type + "_End_W";
-                    }
-
-                    #endregion
-
-                    #region 1 Tile
-
-                    else if (Directions.Contains("North"))
-                    {
-                        tile.Name = type + "_End_S";
-                    }
-                    else if (Directions.Contains("East"))
-                    {
-                        tile.Name = type + "_End_W";
-                    }
-                    else if (Directions.Contains("South"))
-                    {
-                        tile.Name = type + "_End_N";
-                    }
-                    else if (Directions.Contains("West"))
-                    {
-                        tile.Name = type + "_End_E";
-                    }
-                    else
-                    {
-                        tile.Name = type + "_Island";
-                    }
-
-                    #endregion
-
-                    tile.Texture = Handler.GetTexture(tile.Name);
-
-                    if (tile.Texture != null)
-                    {
-                        tile.Image = new Rectangle(0, 0, tile.Texture.Width, tile.Texture.Height);
-                    }
-                }
-            }
-        }
-
-        private static List<string> TypeAround(Location? location, Layer layer, string type)
-        {
-            List<string> directions = [];
-
-            if (location == null)
-            {
-                return directions;
-            }
-
-            Vector2 North = new(location.X, location.Y - 1);
-            Vector2 East = new(location.X + 1, location.Y);
-            Vector2 South = new(location.X, location.Y + 1);
-            Vector2 West = new(location.X - 1, location.Y);
-            Vector2 NorthEast = new(location.X + 1, location.Y - 1);
-            Vector2 NorthWest = new(location.X - 1, location.Y - 1);
-            Vector2 SouthEast = new(location.X + 1, location.Y + 1);
-            Vector2 SouthWest = new(location.X - 1, location.Y + 1);
-
-            if (North.X >= 0 && North.X < layer.Columns &&
-                North.Y >= 0 && North.Y < layer.Rows)
-            {
-                Tile? north = layer.GetTile(North);
-                if (north != null &&
-                    north.Type == type)
-                {
-                    directions.Add("North");
-                }
-            }
-
-            if (East.X >= 0 && East.X < layer.Columns &&
-                East.Y >= 0 && East.Y < layer.Rows)
-            {
-                Tile? east = layer.GetTile(East);
-                if (east != null &&
-                    east.Type == type)
-                {
-                    directions.Add("East");
-                }
-            }
-
-            if (South.X >= 0 && South.X < layer.Columns &&
-                South.Y >= 0 && South.Y < layer.Rows)
-            {
-                Tile? south = layer.GetTile(South);
-                if (south != null &&
-                    south.Type == type)
-                {
-                    directions.Add("South");
-                }
-            }
-
-            if (West.X >= 0 && West.X < layer.Columns &&
-                West.Y >= 0 && West.Y < layer.Rows)
-            {
-                Tile? west = layer.GetTile(West);
-                if (west != null &&
-                    west.Type == type)
-                {
-                    directions.Add("West");
-                }
-            }
-
-            if (NorthEast.X >= 0 && NorthEast.X < layer.Columns &&
-                NorthEast.Y >= 0 && NorthEast.Y < layer.Rows)
-            {
-                Tile? northEast = layer.GetTile(NorthEast);
-                if (northEast != null &&
-                    northEast.Type == type)
-                {
-                    directions.Add("NorthEast");
-                }
-            }
-
-            if (NorthWest.X >= 0 && NorthWest.X < layer.Columns &&
-                NorthWest.Y >= 0 && NorthWest.Y < layer.Rows)
-            {
-                Tile? northWest = layer.GetTile(NorthWest);
-                if (northWest != null &&
-                    northWest.Type == type)
-                {
-                    directions.Add("NorthWest");
-                }
-            }
-
-            if (SouthEast.X >= 0 && SouthEast.X < layer.Columns &&
-                SouthEast.Y >= 0 && SouthEast.Y < layer.Rows)
-            {
-                Tile? southEast = layer.GetTile(SouthEast);
-                if (southEast != null &&
-                    southEast.Type == type)
-                {
-                    directions.Add("SouthEast");
-                }
-            }
-
-            if (SouthWest.X >= 0 && SouthWest.X < layer.Columns &&
-                SouthWest.Y >= 0 && SouthWest.Y < layer.Rows)
-            {
-                Tile? southWest = layer.GetTile(SouthWest);
-                if (southWest != null &&
-                    southWest.Type == type)
-                {
-                    directions.Add("SouthWest");
-                }
-            }
-
-            return directions;
         }
     }
 }

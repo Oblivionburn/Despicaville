@@ -148,70 +148,83 @@ namespace Despicaville
                 }
             }
 
-            int choice = new CryptoRandom().Next(0, 3);
-            switch (choice)
+            //int choice = new CryptoRandom().Next(0, 3);
+            //switch (choice)
+            //{
+            //    case 0:
+            //        JobTask? findEntertainment = character.Job.GetTask("FindEntertainment");
+            //        if (findEntertainment == null)
+            //        {
+            //            character.Job.Tasks.Add(new FindEntertainment
+            //            {
+            //                Name = "FindEntertainment",
+            //                Owner_Character = character,
+            //                Priority = 10,
+            //                StartTime = new TimeHandler(TimeManager.Now)
+            //            });
+            //        }
+            //        break;
+            //
+            //    case 1:
+            //        bool seated = Seated(character);
+            //        if (seated)
+            //        {
+            //            JobTask? wait = character.Job.GetTask("Wait");
+            //            if (wait == null)
+            //            {
+            //                character.Job.Tasks.Add(new Wait
+            //                {
+            //                    Name = "Wait",
+            //                    Owner_Character = character,
+            //                    Priority = 101,
+            //                    StartTime = new TimeHandler(TimeManager.Now),
+            //                    EndTime = new TimeHandler(TimeManager.Now, TimeSpan.FromMinutes(10))
+            //                });
+            //            }
+            //        }
+            //        else
+            //        {
+            //            JobTask? findComfort = character.Job.GetTask("FindComfort");
+            //            if (findComfort == null)
+            //            {
+            //                character.Job.Tasks.Add(new FindComfort
+            //                {
+            //                    Name = "FindComfort",
+            //                    Owner_Character = character,
+            //                    Priority = 10,
+            //                    StartTime = new TimeHandler(TimeManager.Now)
+            //                });
+            //            }
+            //        }
+            //        break;
+            //
+            //    case 2:
+            //        JobTask? justWait = character.Job.GetTask("Wait");
+            //        if (justWait == null)
+            //        {
+            //            character.Job.Tasks.Add(new Wait
+            //            {
+            //                Name = "Wait",
+            //                Owner_Character = character,
+            //                Priority = 101,
+            //                StartTime = new TimeHandler(TimeManager.Now),
+            //                EndTime = new TimeHandler(TimeManager.Now, TimeSpan.FromMinutes(10))
+            //            });
+            //        }
+            //        break;
+            //}
+
+            JobTask? wander = character.Job.GetTask("Wander");
+            if (wander == null)
             {
-                case 0:
-                    JobTask? findEntertainment = character.Job.GetTask("FindEntertainment");
-                    if (findEntertainment == null)
-                    {
-                        character.Job.Tasks.Add(new FindEntertainment
-                        {
-                            Name = "FindEntertainment",
-                            Owner_Character = character,
-                            Priority = 10,
-                            StartTime = new TimeHandler(TimeManager.Now)
-                        });
-                    }
-                    break;
-
-                case 1:
-                    bool seated = Seated(character);
-                    if (seated)
-                    {
-                        JobTask? wait = character.Job.GetTask("Wait");
-                        if (wait == null)
-                        {
-                            character.Job.Tasks.Add(new Wait
-                            {
-                                Name = "Wait",
-                                Owner_Character = character,
-                                Priority = 101,
-                                StartTime = new TimeHandler(TimeManager.Now),
-                                EndTime = new TimeHandler(TimeManager.Now, TimeSpan.FromMinutes(10))
-                            });
-                        }
-                    }
-                    else
-                    {
-                        JobTask? findComfort = character.Job.GetTask("FindComfort");
-                        if (findComfort == null)
-                        {
-                            character.Job.Tasks.Add(new FindComfort
-                            {
-                                Name = "FindComfort",
-                                Owner_Character = character,
-                                Priority = 10,
-                                StartTime = new TimeHandler(TimeManager.Now)
-                            });
-                        }
-                    }
-                    break;
-
-                case 2:
-                    JobTask? justWait = character.Job.GetTask("Wait");
-                    if (justWait == null)
-                    {
-                        character.Job.Tasks.Add(new Wait
-                        {
-                            Name = "Wait",
-                            Owner_Character = character,
-                            Priority = 101,
-                            StartTime = new TimeHandler(TimeManager.Now),
-                            EndTime = new TimeHandler(TimeManager.Now, TimeSpan.FromMinutes(10))
-                        });
-                    }
-                    break;
+                character.Job.Tasks.Add(new Wander
+                {
+                    Name = "Wander",
+                    Owner_Character = character,
+                    Priority = 101,
+                    StartTime = new TimeHandler(TimeManager.Now),
+                    EndTime = new TimeHandler(TimeManager.Now, TimeSpan.FromMinutes(10))
+                });
             }
         }
 
@@ -719,14 +732,15 @@ namespace Despicaville
 
         public static void Interact(Tile tile)
         {
-            if (Handler.Player == null ||
+            if (Handler.Player?.Location == null ||
                 TimeManager.Now == null)
             {
                 return;
             }
 
             if (tile != null &&
-                tile.Name != null)
+                tile.Name != null &&
+                tile.Location != null)
             {
                 if (tile.Name.Contains("Sink"))
                 {
@@ -793,6 +807,34 @@ namespace Despicaville
                         EndTime = new TimeHandler(TimeManager.Now, TimeSpan.FromSeconds(1)),
                         TaskBar = CharacterUtil.GenTaskbar(Handler.Player, 1000)
                     });
+                }
+                else if (tile.Name == "Police Car")
+                {
+                    if (Handler.Player.Location.X == tile.Location.X &&
+                        Handler.Player.Location.Y == tile.Location.Y)
+                    {
+                        Handler.Player.Job.Tasks.Add(new ExitVehicle
+                        {
+                            Name = "ExitVehicle",
+                            Owner_Character = Handler.Player,
+                            Location = tile.Location,
+                            StartTime = new TimeHandler(TimeManager.Now),
+                            EndTime = new TimeHandler(TimeManager.Now, TimeSpan.FromSeconds(2)),
+                            TaskBar = CharacterUtil.GenTaskbar(Handler.Player, 2000)
+                        });
+                    }
+                    else
+                    {
+                        Handler.Player.Job.Tasks.Add(new EnterVehicle
+                        {
+                            Name = "EnterVehicle",
+                            Owner_Character = Handler.Player,
+                            Location = tile.Location,
+                            StartTime = new TimeHandler(TimeManager.Now),
+                            EndTime = new TimeHandler(TimeManager.Now, TimeSpan.FromSeconds(2)),
+                            TaskBar = CharacterUtil.GenTaskbar(Handler.Player, 2000)
+                        });
+                    }
                 }
                 else if (tile.Name.Contains("Door"))
                 {

@@ -11,7 +11,6 @@ using OP_Engine.Characters;
 using OP_Engine.Enums;
 using OP_Engine.Jobs;
 using Microsoft.Xna.Framework.Graphics;
-using OP_Engine.Controls;
 
 namespace Despicaville.Util
 {
@@ -1102,10 +1101,11 @@ namespace Despicaville.Util
             return name;
         }
 
-        private static void UpdateWorldmap(Map map, string? name, string? type)
+        private static void UpdateWorldmap(Map map, Map block, string? type)
         {
-            map.Name = name;
+            map.Name = block.Name;
             map.Type = type;
+            map.Direction = block.Direction;
 
             if (map.Type != null)
             {
@@ -1161,7 +1161,7 @@ namespace Despicaville.Util
 
                         if (block != null)
                         {
-                            UpdateWorldmap(map, block.Name, "Map_Service");
+                            UpdateWorldmap(map, block, "Map_Service");
                             Police = map;
                             open_count--;
                         }
@@ -1181,7 +1181,7 @@ namespace Despicaville.Util
                         {
                             GroceryBlocks.Clear();
 
-                            UpdateWorldmap(map, block.Name, "Map_Commercial");
+                            UpdateWorldmap(map, block, "Map_Commercial");
                             Grocery = map;
                             open_count--;
                         }
@@ -1201,7 +1201,7 @@ namespace Despicaville.Util
                         {
                             DinerBlocks.Clear();
 
-                            UpdateWorldmap(map, block.Name, "Map_Commercial");
+                            UpdateWorldmap(map, block, "Map_Commercial");
                             Diner = map;
                             open_count--;
                         }
@@ -1217,7 +1217,7 @@ namespace Despicaville.Util
                         Map? block = GetRandomBlock(ResidentialBlocks, map.Location);
                         if (block != null)
                         {
-                            UpdateWorldmap(map, block.Name, "Map_Residential");
+                            UpdateWorldmap(map, block, "Map_Residential");
                             Residential.Add(map);
                             residential_count++;
                             open_count--;
@@ -1240,7 +1240,7 @@ namespace Despicaville.Util
                                 Map? block = GetRandomBlock(PoliceBlocks, map.Location);
                                 if (block != null)
                                 {
-                                    UpdateWorldmap(map, block.Name, "Map_Service");
+                                    UpdateWorldmap(map, block, "Map_Service");
                                     Police = map;
                                     open_count--;
 
@@ -1257,7 +1257,7 @@ namespace Despicaville.Util
                                 Map? block = GetRandomBlock(GroceryBlocks, map.Location);
                                 if (block != null)
                                 {
-                                    UpdateWorldmap(map, block.Name, "Map_Commercial");
+                                    UpdateWorldmap(map, block, "Map_Commercial");
                                     Grocery = map;
                                     open_count--;
 
@@ -1274,7 +1274,7 @@ namespace Despicaville.Util
                                 Map? block = GetRandomBlock(DinerBlocks, map.Location);
                                 if (block != null)
                                 {
-                                    UpdateWorldmap(map, block.Name, "Map_Commercial");
+                                    UpdateWorldmap(map, block, "Map_Commercial");
                                     Diner = map;
                                     open_count--;
 
@@ -1296,7 +1296,7 @@ namespace Despicaville.Util
                             Map? block = GetRandomBlock(ResidentialBlocks, map.Location);
                             if (block != null)
                             {
-                                UpdateWorldmap(map, block.Name, "Map_Residential");
+                                UpdateWorldmap(map, block, "Map_Residential");
                                 Residential.Add(map);
                                 residential_count++;
                                 open_count--;
@@ -1318,7 +1318,7 @@ namespace Despicaville.Util
                         Map? block = GetRandomBlock(ParkBlocks, map.Location);
                         if (block != null)
                         {
-                            UpdateWorldmap(map, block.Name, "Map_Park");
+                            UpdateWorldmap(map, block, "Map_Park");
                             open_count--;
                         }
                     }
@@ -1330,7 +1330,7 @@ namespace Despicaville.Util
                     {
                         if (block.Name == map.Name)
                         {
-                            UpdateWorldmap(map, block.Name, "Map_" + block.Name);
+                            UpdateWorldmap(map, block, "Map_" + block.Name);
                             break;
                         }
                     }
@@ -1454,6 +1454,9 @@ namespace Despicaville.Util
             Layer effect_tiles = NewLayer(map, "EffectTiles");
             map.Layers.Add(effect_tiles);
 
+            Layer vehicle_tiles = NewLayer(map, "VehicleTiles");
+            map.Layers.Add(vehicle_tiles);
+
             Layer roof_tiles = NewLayer(map, "RoofTiles");
             map.Layers.Add(roof_tiles);
 
@@ -1472,6 +1475,7 @@ namespace Despicaville.Util
             AddRooms();
             AddRoomConnections();
             ConnectParkingToRoads(bottom_tiles, middle_tiles);
+            AddVehicles(bottom_tiles, vehicle_tiles);
 
             Scene? gameplay = SceneManager.GetScene("Gameplay");
             if (gameplay != null)
@@ -2023,6 +2027,7 @@ namespace Despicaville.Util
                     {
                         if (room_tile.Name == "RoomType_Bathroom" ||
                             room_tile.Name == "RoomType_Bedroom" ||
+                            room_tile.Name == "RoomType_Closet" ||
                             room_tile.Name == "RoomType_GroceryStore" ||
                             room_tile.Name == "RoomType_Hallway" ||
                             room_tile.Name == "RoomType_Kitchen" ||
@@ -2053,8 +2058,7 @@ namespace Despicaville.Util
 
             foreach (Map worldMap in Worldmap)
             {
-                if (worldMap.Location == null ||
-                    worldMap.Type != "Map_Commercial")
+                if (worldMap.Location == null)
                 {
                     continue;
                 }
@@ -2201,6 +2205,191 @@ namespace Despicaville.Util
                                         middle_tile.IsLightSource = false;
                                         middle_tile.BlocksMovement = false;
                                         middle_tile.Visible = false;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        private static void AddVehicles(Layer bottom_tiles, Layer vehicle_tiles)
+        {
+            if (Main.Game == null)
+            {
+                return;
+            }
+
+            foreach (Map worldMap in Worldmap)
+            {
+                if (worldMap.Location == null ||
+                    string.IsNullOrEmpty(worldMap.Name))
+                {
+                    continue;
+                }
+
+                if (!worldMap.Name.Contains("Police"))
+                {
+                    continue;
+                }
+
+                float min_x = (worldMap.Location.X * 20);
+                float max_x = (worldMap.Location.X * 20) + 20;
+                float min_y = (worldMap.Location.Y * 20);
+                float max_y = (worldMap.Location.Y * 20) + 20;
+
+                Layer? block_bottom_tiles = worldMap.GetLayer("BottomTiles");
+                if (block_bottom_tiles != null)
+                {
+                    for (float y = min_y; y < max_y; y++)
+                    {
+                        for (float x = min_x; x < max_x; x++)
+                        {
+                            Tile? bottom_tile = bottom_tiles.GetTile(new Vector2(x, y));
+                            if (bottom_tile?.Region != null)
+                            {
+                                if (bottom_tile.Name == "Parking")
+                                {
+                                    if (worldMap.Direction == Direction.North)
+                                    {
+                                        Tile? left_tile = bottom_tiles.GetTile(new Vector2(x - 2, y));
+                                        Tile? right_tile = bottom_tiles.GetTile(new Vector2(x + 2, y));
+                                        Tile? lower_tile = bottom_tiles.GetTile(new Vector2(x, y + 1));
+
+                                        if (left_tile != null &&
+                                            right_tile != null &&
+                                            lower_tile != null)
+                                        {
+                                            if (left_tile.Name == "ParkingLine_NS" &&
+                                                right_tile.Name == "ParkingLine_NS" &&
+                                                lower_tile.Name == "Sidewalk")
+                                            {
+                                                Texture2D? texture = Handler.GetTexture("Police_S");
+                                                if (texture != null)
+                                                {
+                                                    Tile police_car = new()
+                                                    {
+                                                        Name = "Police Car",
+                                                        Type = "Vehicle",
+                                                        Location = new Location(x, y - 1),
+                                                        Direction = Direction.South,
+                                                        Region = new Region(bottom_tile.Region.X - Main.Game.TileSize_X, bottom_tile.Region.Y - (Main.Game.TileSize_Y * 2),
+                                                            Main.Game.TileSize_X * 3, Main.Game.TileSize_Y * 3),
+                                                        Texture = texture,
+                                                        Image = new Rectangle(0, 0, texture.Width, texture.Height),
+                                                        DrawColor = Color.White,
+                                                        Visible = true
+                                                    };
+                                                    vehicle_tiles.Tiles.Add(police_car);
+                                                }
+                                            }
+                                        }
+                                    }
+                                    else if (worldMap.Direction == Direction.East)
+                                    {
+                                        Tile? upper_tile = bottom_tiles.GetTile(new Vector2(x, y - 2));
+                                        Tile? lower_tile = bottom_tiles.GetTile(new Vector2(x, y + 2));
+                                        Tile? left_tile = bottom_tiles.GetTile(new Vector2(x - 1, y));
+
+                                        if (upper_tile != null &&
+                                            lower_tile != null &&
+                                            left_tile != null)
+                                        {
+                                            if (upper_tile.Name == "ParkingLine_WE" &&
+                                                lower_tile.Name == "ParkingLine_WE" &&
+                                                left_tile.Name == "Sidewalk")
+                                            {
+                                                Texture2D? texture = Handler.GetTexture("Police_W");
+                                                if (texture != null)
+                                                {
+                                                    Tile police_car = new()
+                                                    {
+                                                        Name = "Police Car",
+                                                        Type = "Vehicle",
+                                                        Location = new Location(x + 1, y),
+                                                        Direction = Direction.West,
+                                                        Region = new Region(bottom_tile.Region.X, bottom_tile.Region.Y - Main.Game.TileSize_Y,
+                                                            Main.Game.TileSize_X * 3, Main.Game.TileSize_Y * 3),
+                                                        Texture = texture,
+                                                        Image = new Rectangle(0, 0, texture.Width, texture.Height),
+                                                        DrawColor = Color.White,
+                                                        Visible = true
+                                                    };
+                                                    vehicle_tiles.Tiles.Add(police_car);
+                                                }
+                                            }
+                                        }
+                                    }
+                                    else if (worldMap.Direction == Direction.South)
+                                    {
+                                        Tile? left_tile = bottom_tiles.GetTile(new Vector2(x - 2, y));
+                                        Tile? right_tile = bottom_tiles.GetTile(new Vector2(x + 2, y));
+                                        Tile? upper_tile = bottom_tiles.GetTile(new Vector2(x, y - 1));
+
+                                        if (left_tile != null &&
+                                            right_tile != null &&
+                                            upper_tile != null)
+                                        {
+                                            if (left_tile.Name == "ParkingLine_NS" &&
+                                                right_tile.Name == "ParkingLine_NS" &&
+                                                upper_tile.Name == "Sidewalk")
+                                            {
+                                                Texture2D? texture = Handler.GetTexture("Police_N");
+                                                if (texture != null)
+                                                {
+                                                    Tile police_car = new()
+                                                    {
+                                                        Name = "Police Car",
+                                                        Type = "Vehicle",
+                                                        Location = new Location(x, y + 1),
+                                                        Direction = Direction.North,
+                                                        Region = new Region(bottom_tile.Region.X - Main.Game.TileSize_X, bottom_tile.Region.Y,
+                                                            Main.Game.TileSize_X * 3, Main.Game.TileSize_Y * 3),
+                                                        Texture = texture,
+                                                        Image = new Rectangle(0, 0, texture.Width, texture.Height),
+                                                        DrawColor = Color.White,
+                                                        Visible = true
+                                                    };
+                                                    vehicle_tiles.Tiles.Add(police_car);
+                                                }
+                                            }
+                                        }
+                                    }
+                                    else if (worldMap.Direction == Direction.West)
+                                    {
+                                        Tile? upper_tile = bottom_tiles.GetTile(new Vector2(x, y - 2));
+                                        Tile? lower_tile = bottom_tiles.GetTile(new Vector2(x, y + 2));
+                                        Tile? right_tile = bottom_tiles.GetTile(new Vector2(x + 1, y));
+
+                                        if (upper_tile != null &&
+                                            lower_tile != null &&
+                                            right_tile != null)
+                                        {
+                                            if (upper_tile.Name == "ParkingLine_WE" &&
+                                                lower_tile.Name == "ParkingLine_WE" &&
+                                                right_tile.Name == "Sidewalk")
+                                            {
+                                                Texture2D? texture = Handler.GetTexture("Police_E");
+                                                if (texture != null)
+                                                {
+                                                    Tile police_car = new()
+                                                    {
+                                                        Name = "Police Car",
+                                                        Type = "Vehicle",
+                                                        Location = new Location(x - 1, y),
+                                                        Direction = Direction.East,
+                                                        Region = new Region(bottom_tile.Region.X - (Main.Game.TileSize_X * 2), bottom_tile.Region.Y - Main.Game.TileSize_Y,
+                                                            Main.Game.TileSize_X * 3, Main.Game.TileSize_Y * 3),
+                                                        Texture = texture,
+                                                        Image = new Rectangle(0, 0, texture.Width, texture.Height),
+                                                        DrawColor = Color.White,
+                                                        Visible = true
+                                                    };
+                                                    vehicle_tiles.Tiles.Add(police_car);
+                                                }
+                                            }
+                                        }
                                     }
                                 }
                             }

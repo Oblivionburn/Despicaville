@@ -76,8 +76,6 @@ namespace Despicaville.Util
 
             Handler.Messages.Clear();
             Handler.VisibleTiles.Clear();
-            Handler.light_maps.Clear();
-            Handler.static_lights.Clear();
             Handler.dynamic_lights.Clear();
 
             ResetArmy();
@@ -193,6 +191,7 @@ namespace Despicaville.Util
                     Layer? top_tiles = map.GetLayer("TopTiles");
                     Layer? effect_tiles = map.GetLayer("EffectTiles");
                     Layer? roof_tiles = map.GetLayer("RoofTiles");
+                    Layer? vehicle_tiles = map.GetLayer("VehicleTiles");
 
                     if (bottom_tiles != null)
                     {
@@ -374,6 +373,13 @@ namespace Despicaville.Util
                                     effect_tile.Region = tile.Region;
                                 }
 
+                                Tile? vehicle_tile = vehicle_tiles?.GetTile(tile.Location.ToVector3);
+                                if (vehicle_tile != null)
+                                {
+                                    vehicle_tile.Region = new Region(tile.Region.X - Main.Game.TileSize_X, tile.Region.Y - Main.Game.TileSize_Y,
+                                        Main.Game.TileSize_X * 3, Main.Game.TileSize_Y * 3);
+                                }
+
                                 Tile? roof_tile = roof_tiles?.GetTile(tile.Location.ToVector2);
                                 if (roof_tile != null)
                                 {
@@ -475,6 +481,7 @@ namespace Despicaville.Util
                 Map? map = WorldUtil.GetMap();
 
                 Layer? middle_tiles = map?.GetLayer("MiddleTiles");
+                Layer? vehicle_tiles = map?.GetLayer("VehicleTiles");
 
                 Layer? bottom_tiles = map?.GetLayer("BottomTiles");
                 if (bottom_tiles == null)
@@ -491,14 +498,6 @@ namespace Despicaville.Util
                     {
                         continue;
                     }
-
-                    Location location = bottom_tile.Location;
-
-                    float x = location.X;
-                    float y = location.Y;
-
-                    Vector2 loc = new(x, y);
-
                     Region bottom_region = bottom_tile.Region;
 
                     if (x_diff != 0)
@@ -511,7 +510,7 @@ namespace Despicaville.Util
                         bottom_region.Y += y_diff;
                     }
 
-                    Tile? middle_tile = middle_tiles?.GetTile(loc);
+                    Tile? middle_tile = middle_tiles?.GetTile(bottom_tile.Location.ToVector2);
                     if (middle_tile?.Region != null)
                     {
                         Region middle_region = middle_tile.Region;
@@ -524,6 +523,22 @@ namespace Despicaville.Util
                         if (y_diff != 0)
                         {
                             middle_region.Y += y_diff;
+                        }
+                    }
+
+                    Tile? vehicle_tile = vehicle_tiles?.GetTile(bottom_tile.Location.ToVector3);
+                    if (vehicle_tile?.Region != null)
+                    {
+                        Region vehicle_region = vehicle_tile.Region;
+
+                        if (x_diff != 0)
+                        {
+                            vehicle_region.X += x_diff;
+                        }
+
+                        if (y_diff != 0)
+                        {
+                            vehicle_region.Y += y_diff;
                         }
                     }
                 }
