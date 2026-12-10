@@ -481,10 +481,14 @@ namespace Despicaville
             {
                 Item existing = inventory.Items[i];
 
-                Property? hunger = existing.GetProperty("Hunger");
-                if (hunger != null)
+                int count = existing.Properties.Count;
+                for (int p = 0; p < count; p++)
                 {
-                    return true;
+                    Property property = existing.Properties[i];
+                    if (property.Name == "Hunger")
+                    {
+                        return true;
+                    }
                 }
             }
 

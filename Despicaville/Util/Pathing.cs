@@ -1138,52 +1138,18 @@ namespace Despicaville.Util
             List<ALocation> locations = [];
 
             ALocation North = new(location.X, location.Y - 1);
-
-            int northCount = possible.Count;
-            for (int i = 0; i < northCount; i++)
-            {
-                ALocation existing = possible[i];
-                if (existing.X == North.X &&
-                    existing.Y == North.Y)
-                {
-                    locations.Add(existing);
-                    break;
-                }
-            }
-
             ALocation East = new(location.X + 1, location.Y);
-            int eastCount = possible.Count;
-            for (int i = 0; i < eastCount; i++)
-            {
-                ALocation existing = possible[i];
-                if (existing.X == East.X &&
-                    existing.Y == East.Y)
-                {
-                    locations.Add(existing);
-                    break;
-                }
-            }
-
             ALocation South = new(location.X, location.Y + 1);
-            int southCount = possible.Count;
-            for (int i = 0; i < southCount; i++)
-            {
-                ALocation existing = possible[i];
-                if (existing.X == South.X &&
-                    existing.Y == South.Y)
-                {
-                    locations.Add(existing);
-                    break;
-                }
-            }
-
             ALocation West = new(location.X - 1, location.Y);
-            int westCount = possible.Count;
-            for (int i = 0; i < westCount; i++)
+
+            int count = possible.Count;
+            for (int i = 0; i < count; i++)
             {
                 ALocation existing = possible[i];
-                if (existing.X == West.X &&
-                    existing.Y == West.Y)
+                if (existing.Equals(North) ||
+                    existing.Equals(East) ||
+                    existing.Equals(South) ||
+                    existing.Equals(West))
                 {
                     locations.Add(existing);
                     break;

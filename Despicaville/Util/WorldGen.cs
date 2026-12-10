@@ -2497,6 +2497,8 @@ namespace Despicaville.Util
                     Layer? exits = room.GetLayer("Exits");
                     if (exits != null)
                     {
+                        List<Tile> newExits = [];
+
                         int count = exits.Tiles.Count;
                         for (int i = 0; i < count; i++)
                         {
@@ -2534,6 +2536,7 @@ namespace Despicaville.Util
                                         {
                                             found_room = true;
                                             exit.Map = other_room;
+                                            newExits.Add(exit);
                                             break;
                                         }
                                     }
@@ -2562,6 +2565,7 @@ namespace Despicaville.Util
                                         {
                                             found_room = true;
                                             exit.Map = other_room;
+                                            newExits.Add(exit);
                                             break;
                                         }
                                     }
@@ -2573,6 +2577,9 @@ namespace Despicaville.Util
                                 }
                             }
                         }
+
+                        exits.Tiles.Clear();
+                        exits.Tiles.AddRange(newExits);
                     }
                 }
             }
