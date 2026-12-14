@@ -1146,13 +1146,26 @@ namespace Despicaville.Util
             for (int i = 0; i < count; i++)
             {
                 ALocation existing = possible[i];
-                if (existing.Equals(North) ||
-                    existing.Equals(East) ||
-                    existing.Equals(South) ||
-                    existing.Equals(West))
+
+                if (existing.X == North.X &&
+                    existing.Y == North.Y)
                 {
                     locations.Add(existing);
-                    break;
+                }
+                else if (existing.X == East.X &&
+                         existing.Y == East.Y)
+                {
+                    locations.Add(existing);
+                }
+                else if (existing.X == South.X &&
+                         existing.Y == South.Y)
+                {
+                    locations.Add(existing);
+                }
+                else if (existing.X == West.X &&
+                         existing.Y == West.Y)
+                {
+                    locations.Add(existing);
                 }
             }
 

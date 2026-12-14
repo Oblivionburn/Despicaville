@@ -29,14 +29,54 @@ namespace Despicaville.MajorTasks
                 tv = WorldUtil.GetClosestTile(list, Owner_Character.Location);
             }
 
+            if (tv == null)
+            {
+                return;
+            }
+
+            Map? tvRoom = WorldUtil.GetRoom(tv);
+            if (tvRoom == null)
+            {
+                return;
+            }
+
             //Is there somewhere to sit near the TV?
             List<Tile> comfortSpots = WorldUtil.GetComfortSpots(Owner_Character);
-            if (comfortSpots.Count > 0)
+
+            int count = comfortSpots.Count;
+            if (count > 0)
             {
-                Tile? comfortSpot = WorldUtil.GetClosestTile(comfortSpots, Owner_Character.Location);
-                if (comfortSpot?.Location != null)
+                List<Tile> comfortSpotsNearby = [];
+
+                for (int i = 0; i < count; i++)
                 {
-                    Location = comfortSpot.Location;
+                    Tile spot = comfortSpots[i];
+
+                    if (spot.Location == null ||
+                        tv?.Location == null)
+                    {
+                        continue;
+                    }
+
+                    Map? spotRoom = WorldUtil.GetRoom(spot);
+                    if (spotRoom == null)
+                    {
+                        continue;
+                    }
+
+                    if (spotRoom.ID == tvRoom.ID)
+                    {
+                        comfortSpotsNearby.Add(spot);
+                    }
+                }
+
+                if (comfortSpotsNearby.Count > 0)
+                {
+                    Tile? comfortSpot = WorldUtil.GetClosestTile(comfortSpotsNearby, Owner_Character.Location);
+                    if (comfortSpot?.Location != null)
+                    {
+                        Location = comfortSpot.Location;
+                    }
                 }
             }
         }

@@ -1151,8 +1151,7 @@ namespace Despicaville.Menus
 
             if (InventoryUtil.IsFood(item))
             {
-                Property? hunger = item.GetProperty("Hunger");
-                if (hunger != null)
+                if (item.Stats.Hunger != 0)
                 {
                     if (Handler.Player.Stats.Hunger < 100)
                     {
@@ -1163,15 +1162,14 @@ namespace Despicaville.Menus
                             Name = "UseItem_" + item.ID,
                             Owner_Character = Handler.Player,
                             StartTime = new TimeHandler(TimeManager.Now),
-                            EndTime = new TimeHandler(TimeManager.Now, TimeSpan.FromSeconds(hunger.Value * -1)),
+                            EndTime = new TimeHandler(TimeManager.Now, TimeSpan.FromSeconds(item.Stats.Hunger * -1)),
                         });
                     }
                 }
 
                 if (!okay)
                 {
-                    Property? thirst = item.GetProperty("Thirst");
-                    if (thirst != null)
+                    if (item.Stats.Thirst != 0)
                     {
                         if (Handler.Player.Stats.Thirst < 100)
                         {
@@ -1182,7 +1180,7 @@ namespace Despicaville.Menus
                                 Name = "UseItem_" + item.ID,
                                 Owner_Character = Handler.Player,
                                 StartTime = new TimeHandler(TimeManager.Now),
-                                EndTime = new TimeHandler(TimeManager.Now, TimeSpan.FromSeconds(thirst.Value * -1)),
+                                EndTime = new TimeHandler(TimeManager.Now, TimeSpan.FromSeconds(item.Stats.Thirst * -1)),
                             });
                         }
                     }
@@ -1203,8 +1201,7 @@ namespace Despicaville.Menus
 
             if (!okay)
             {
-                Property? hunger = item.GetProperty("Hunger");
-                if (hunger != null)
+                if (item.Stats.Hunger != 0)
                 {
                     if (Handler.Player.Stats.Hunger >= 100)
                     {
@@ -1213,8 +1210,7 @@ namespace Despicaville.Menus
                 }
                 else
                 {
-                    Property? thirst = item.GetProperty("Thirst");
-                    if (thirst != null)
+                    if (item.Stats.Thirst != 0)
                     {
                         if (Handler.Player.Stats.Thirst >= 100)
                         {
@@ -1999,6 +1995,39 @@ namespace Despicaville.Menus
             int height = (int)(Main.Game.MenuSize_Y + (Main.Game.MenuSize_Y / 2));
 
             string? text = item.Name;
+
+            if (item.Stats.Hunger != 0)
+            {
+                text += "\nHunger: " + item.Stats.Hunger;
+            }
+            if (item.Stats.Thirst != 0)
+            {
+                text += "\nThirst: " + item.Stats.Thirst;
+            }
+            if (item.Stats.Bladder != 0)
+            {
+                text += "\nBladder: " + item.Stats.Bladder;
+            }
+            if (item.Stats.Stamina != 0)
+            {
+                text += "\nStamina: " + item.Stats.Stamina;
+            }
+            if (item.Stats.Pain != 0)
+            {
+                text += "\nPain: " + item.Stats.Pain;
+            }
+            if (item.Stats.Blood != 0)
+            {
+                text += "\nBlood: " + item.Stats.Blood;
+            }
+            if (item.Stats.Paranoia != 0)
+            {
+                text += "\nParanoia: " + item.Stats.Paranoia;
+            }
+            if (item.Stats.Consciousness != 0)
+            {
+                text += "\nConsciousness: " + item.Stats.Consciousness;
+            }
 
             for (int i = 0; i < item.Properties.Count; i++)
             {

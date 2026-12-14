@@ -52,6 +52,39 @@ namespace Despicaville.Util
                 new_item.Materials.Add(material);
             }
 
+            if (asset.Stats.Hunger != 0)
+            {
+                new_item.Stats.Hunger = asset.Stats.Hunger;
+            }
+            if (asset.Stats.Thirst != 0)
+            {
+                new_item.Stats.Thirst = asset.Stats.Thirst;
+            }
+            if (asset.Stats.Bladder != 0)
+            {
+                new_item.Stats.Bladder = asset.Stats.Bladder;
+            }
+            if (asset.Stats.Stamina != 0)
+            {
+                new_item.Stats.Stamina = asset.Stats.Stamina;
+            }
+            if (asset.Stats.Pain != 0)
+            {
+                new_item.Stats.Pain = asset.Stats.Pain;
+            }
+            if (asset.Stats.Blood != 0)
+            {
+                new_item.Stats.Blood = asset.Stats.Blood;
+            }
+            if (asset.Stats.Paranoia != 0)
+            {
+                new_item.Stats.Paranoia = asset.Stats.Paranoia;
+            }
+            if (asset.Stats.Consciousness != 0)
+            {
+                new_item.Stats.Consciousness = asset.Stats.Consciousness;
+            }
+
             foreach (Property property in asset.Properties)
             {
                 new_item.Properties.Add(CopyProperty(property));

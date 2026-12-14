@@ -1166,6 +1166,68 @@ namespace Despicaville.Util
             return null;
         }
 
+        public static Map? GetRoom(Tile furniture)
+        {
+            if (furniture.Location == null)
+            {
+                return null;
+            }
+
+            Map? worldTile = null;
+
+            int block_x = (int)furniture.Location.X / 20;
+            int block_y = (int)furniture.Location.Y / 20;
+
+            int count = WorldGen.Worldmap.Count;
+            for (int i = 0; i < count; ++i)
+            {
+                Map map = WorldGen.Worldmap[i];
+                if (map.Location != null &&
+                    map.Location.X == block_x &&
+                    map.Location.Y == block_y)
+                {
+                    worldTile = map;
+                }
+            }
+
+            if (worldTile != null &&
+                WorldGen.Rooms.TryGetValue(worldTile.ID, out List<Map>? rooms))
+            {
+                int mapCount = rooms.Count;
+                for (int m = 0; m < mapCount; m++)
+                {
+                    Map room = rooms[m];
+
+                    int layerCount = room.Layers.Count;
+                    for (int l = 0; l < layerCount; l++)
+                    {
+                        Layer layer = room.Layers[l];
+                        if (layer.Name == "Tiles" &&
+                            room.Location != null)
+                        {
+                            int tileCount = layer.Tiles.Count;
+                            for (int t = 0; t < tileCount; t++)
+                            {
+                                Tile tile = layer.Tiles[t];
+                                if (tile.Location == null)
+                                {
+                                    continue;
+                                }
+
+                                if (tile.Location.X == furniture.Location.X &&
+                                    tile.Location.Y == furniture.Location.Y)
+                                {
+                                    return room;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            return null;
+        }
+
         public static Tile? GetFurniture(List<Tile> furniture, Location location)
         {
             if (Main.Game == null)

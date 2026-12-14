@@ -440,26 +440,80 @@ namespace Despicaville.Util
                 switch (reader.Name)
                 {
                     case "Effect":
-                        Property property = new();
-                        LoadEffect(reader, property);
-                        item?.Properties.Add(property);
+                        LoadEffect(reader, item);
                         break;
                 }
             }
         }
 
-        private static void LoadEffect(XmlTextReader reader, Property property)
+        private static void LoadEffect(XmlTextReader reader, Item? item)
         {
+            if (item == null)
+            {
+                return;
+            }
+
+            string name = "";
+
             while (reader.MoveToNextAttribute())
             {
                 switch (reader.Name)
                 {
                     case "Name":
-                        property.Name = reader.Value;
+                        name = reader.Value;
                         break;
 
                     case "Value":
-                        property.Value = float.Parse(reader.Value);
+                        switch (name)
+                        {
+                            case "Hunger":
+                                item.Stats.Hunger = float.Parse(reader.Value);
+                                break;
+
+                            case "Thirst":
+                                item.Stats.Thirst = float.Parse(reader.Value);
+                                break;
+
+                            case "Bladder":
+                                item.Stats.Bladder = float.Parse(reader.Value);
+                                break;
+
+                            case "Stamina":
+                                item.Stats.Stamina = float.Parse(reader.Value);
+                                break;
+
+                            case "Pain":
+                                item.Stats.Pain = float.Parse(reader.Value);
+                                break;
+
+                            case "Blood":
+                                item.Stats.Blood = float.Parse(reader.Value);
+                                break;
+
+                            case "Poison":
+                                item.Properties.Add(new()
+                                {
+                                    Name = name,
+                                    Value = float.Parse(reader.Value)
+                                });
+                                break;
+
+                            case "Bleeding":
+                                item.Properties.Add(new()
+                                {
+                                    Name = name,
+                                    Value = float.Parse(reader.Value)
+                                });
+                                break;
+
+                            case "Paranoia":
+                                item.Stats.Paranoia = float.Parse(reader.Value);
+                                break;
+
+                            case "Consciousness":
+                                item.Stats.Consciousness = float.Parse(reader.Value);
+                                break;
+                        }
                         break;
                 }
             }

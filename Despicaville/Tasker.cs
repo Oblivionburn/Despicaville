@@ -345,10 +345,8 @@ namespace Despicaville
             int itemCount = inventory.Items.Count;
             for (int i = 0; i < itemCount; i++)
             {
-                Item existing = inventory.Items[i];
-
-                Property? thirst = existing.GetProperty("Thirst");
-                if (thirst != null)
+                Item item = inventory.Items[i];
+                if (item.Stats.Thirst != 0)
                 {
                     return true;
                 }
@@ -384,16 +382,15 @@ namespace Despicaville
                 int itemCount = inventory.Items.Count;
                 for (int i = 0; i < itemCount; i++)
                 {
-                    Item existing = inventory.Items[i];
+                    Item item = inventory.Items[i];
 
-                    Property? thirst = existing.GetProperty("Thirst");
-                    if (thirst != null)
+                    if (item.Stats.Thirst != 0)
                     {
-                        TimeSpan duration = TimeSpan.FromMilliseconds(thirst.Value * -10 * 1000);
+                        TimeSpan duration = TimeSpan.FromMilliseconds(item.Stats.Thirst * -10 * 1000);
 
                         character.Job.Tasks.Add(new UseItem
                         {
-                            Name = "UseItem_" + existing.ID,
+                            Name = "UseItem_" + item.ID,
                             Owner_Character = character,
                             Priority = 101,
                             StartTime = new TimeHandler(TimeManager.Now),
@@ -479,16 +476,10 @@ namespace Despicaville
             int itemCount = inventory.Items.Count;
             for (int i = 0; i < itemCount; i++)
             {
-                Item existing = inventory.Items[i];
-
-                int count = existing.Properties.Count;
-                for (int p = 0; p < count; p++)
+                Item item = inventory.Items[i];
+                if (item.Stats.Hunger != 0)
                 {
-                    Property property = existing.Properties[i];
-                    if (property.Name == "Hunger")
-                    {
-                        return true;
-                    }
+                    return true;
                 }
             }
 
@@ -522,16 +513,15 @@ namespace Despicaville
                 int itemCount = inventory.Items.Count;
                 for (int i = 0; i < itemCount; i++)
                 {
-                    Item existing = inventory.Items[i];
+                    Item item = inventory.Items[i];
 
-                    Property? hunger = existing.GetProperty("Hunger");
-                    if (hunger != null)
+                    if (item.Stats.Hunger != 0)
                     {
-                        TimeSpan duration = TimeSpan.FromMilliseconds(hunger.Value * -10 * 1000);
+                        TimeSpan duration = TimeSpan.FromMilliseconds(item.Stats.Hunger * -10 * 1000);
 
                         character.Job.Tasks.Add(new UseItem
                         {
-                            Name = "UseItem_" + existing.ID,
+                            Name = "UseItem_" + item.ID,
                             Owner_Character = character,
                             Priority = 101,
                             StartTime = new TimeHandler(TimeManager.Now),

@@ -37,8 +37,7 @@ namespace Despicaville.MajorTasks
                     {
                         Item existing = fridge.Inventory.Items[i];
 
-                        Property? thirst = existing.GetProperty("Thirst");
-                        if (thirst != null)
+                        if (existing.Stats.Thirst != 0)
                         {
                             item = existing;
                             break;
@@ -216,10 +215,9 @@ namespace Despicaville.MajorTasks
             int itemCount = inventory.Items.Count;
             for (int i = 0; i < itemCount; i++)
             {
-                Item existing = inventory.Items[i];
+                Item item = inventory.Items[i];
 
-                Property? thirst = existing.GetProperty("Thirst");
-                if (thirst != null)
+                if (item.Stats.Thirst != 0)
                 {
                     return true;
                 }

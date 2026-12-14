@@ -44,11 +44,6 @@ namespace Despicaville.SubTasks
                 }
             }
 
-            if (inventory == null)
-            {
-                return;
-            }
-
             if (item == null)
             {
                 if (Handler.Trading)
@@ -86,7 +81,8 @@ namespace Despicaville.SubTasks
                 }
             }
 
-            if (item == null)
+            if (item == null ||
+                inventory == null)
             {
                 return;
             }
@@ -97,12 +93,11 @@ namespace Despicaville.SubTasks
             if (InventoryUtil.IsFood(item) ||
                 item.Task == "Inject")
             {
-                Property? hunger = item.GetProperty("Hunger");
-                if (hunger != null)
+                if (item.Stats.Hunger != 0)
                 {
                     eat++;
 
-                    Owner_Character.Stats.Hunger += hunger.Value;
+                    Owner_Character.Stats.Hunger += item.Stats.Hunger;
 
                     if (Owner_Character.Stats.Hunger > 100)
                     {
@@ -110,12 +105,11 @@ namespace Despicaville.SubTasks
                     }
                 }
 
-                Property? thirst = item.GetProperty("Thirst");
-                if (thirst != null)
+                if (item.Stats.Thirst != 0)
                 {
                     drink++;
 
-                    Owner_Character.Stats.Thirst += thirst.Value;
+                    Owner_Character.Stats.Thirst += item.Stats.Thirst;
 
                     if (Owner_Character.Stats.Thirst > 100)
                     {
@@ -123,13 +117,12 @@ namespace Despicaville.SubTasks
                     }
                 }
 
-                Property? stamina = item.GetProperty("Stamina");
-                if (stamina != null)
+                if (item.Stats.Stamina != 0)
                 {
                     eat++;
                     drink++;
 
-                    Owner_Character.Stats.Stamina += stamina.Value;
+                    Owner_Character.Stats.Stamina += item.Stats.Stamina;
 
                     if (Owner_Character.Stats.Stamina > 100)
                     {
@@ -137,12 +130,11 @@ namespace Despicaville.SubTasks
                     }
                 }
 
-                Property? consciousness = item.GetProperty("Consciousness");
-                if (consciousness != null)
+                if (item.Stats.Consciousness != 0)
                 {
                     eat++;
 
-                    Owner_Character.Stats.Consciousness += consciousness.Value;
+                    Owner_Character.Stats.Consciousness += item.Stats.Consciousness;
 
                     if (Owner_Character.Stats.Consciousness > 100)
                     {
@@ -150,12 +142,11 @@ namespace Despicaville.SubTasks
                     }
                 }
 
-                Property? paranoia = item.GetProperty("Paranoia");
-                if (paranoia != null)
+                if (item.Stats.Paranoia != 0)
                 {
                     eat++;
 
-                    Owner_Character.Stats.Paranoia += paranoia.Value;
+                    Owner_Character.Stats.Paranoia += item.Stats.Paranoia;
 
                     if (Owner_Character.Stats.Paranoia > 100)
                     {
@@ -163,12 +154,11 @@ namespace Despicaville.SubTasks
                     }
                 }
 
-                Property? bladder = item.GetProperty("Bladder");
-                if (bladder != null)
+                if (item.Stats.Bladder != 0)
                 {
                     drink++;
 
-                    Owner_Character.Stats.Bladder += bladder.Value;
+                    Owner_Character.Stats.Bladder += item.Stats.Bladder;
 
                     if (Owner_Character.Stats.Bladder > 100)
                     {
@@ -176,12 +166,11 @@ namespace Despicaville.SubTasks
                     }
                 }
 
-                Property? blood = item.GetProperty("Blood");
-                if (blood != null)
+                if (item.Stats.Blood != 0)
                 {
                     drink++;
 
-                    Owner_Character.Stats.Blood += blood.Value;
+                    Owner_Character.Stats.Blood += item.Stats.Blood;
 
                     if (Owner_Character.Stats.Blood > 100)
                     {
@@ -189,15 +178,14 @@ namespace Despicaville.SubTasks
                     }
                 }
 
-                Property? pain = item.GetProperty("Pain");
-                if (pain != null)
+                if (item.Stats.Pain != 0)
                 {
                     eat++;
 
                     Property? stat = Owner_Character.GetStatusEffect("Painkiller");
                     if (stat != null)
                     {
-                        stat.Value += pain.Value;
+                        stat.Value += item.Stats.Pain;
 
                         if (stat.Value > 100)
                         {
@@ -209,7 +197,7 @@ namespace Despicaville.SubTasks
                         Owner_Character.StatusEffects.Add(new Property
                         {
                             Name = "Painkiller",
-                            Value = pain.Value
+                            Value = item.Stats.Pain
                         });
                     }
                 }
