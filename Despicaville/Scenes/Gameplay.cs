@@ -59,28 +59,30 @@ namespace Despicaville.Scenes
                     }
                 }
 
-                if (!TimeManager.Paused)
+                if (TimeManager.Paused ||
+                    Handler.Player == null)
+                {
+                    return;
+                }
+
+                if (Handler.Player.Dead)
+                {
+                    return;
+                }
+
+                if (Handler.WorldMap_Visible)
                 {
                     WorldUtil.UpdateWorldMap();
-
-                    if (InputManager.KeyPressed("Map"))
-                    {
-                        Handler.WorldMap_Visible = !Handler.WorldMap_Visible;
-                    }
-
-                    if (Handler.Player != null &&
-                        !Handler.Player.Dead)
-                    {
-                        if (!Handler.Player.Moving &&
-                            !Handler.Player.Unconscious &&
-                            !Handler.Player.Laying)
-                        {
-                            UpdatePlayerControls();
-                        }
-
-                        UpdatePlayer();
-                    }
                 }
+
+                if (!Handler.Player.Moving &&
+                    !Handler.Player.Unconscious &&
+                    !Handler.Player.Laying)
+                {
+                    UpdatePlayerControls();
+                }
+
+                UpdatePlayer();
             }
         }
 
@@ -448,7 +450,11 @@ namespace Despicaville.Scenes
                         map.Draw(spriteBatch, resolution, Color.White);
                     }
 
-                    Handler.Player?.Draw(spriteBatch, resolution, Color.White);
+                    if (Handler.Player != null)
+                    {
+                        CharacterUtil.UpdateGear(Handler.Player);
+                        Handler.Player.Draw(spriteBatch, resolution, Color.White);
+                    }
                 }
             }
         }
@@ -479,35 +485,32 @@ namespace Despicaville.Scenes
             {
                 #region Run
 
-                if (!Handler.Pull)
+                if (InputManager.KeyDown("Run"))
                 {
-                    if (InputManager.KeyDown("Run"))
+                    if (!Handler.Player.Running &&
+                        !Handler.Pull)
                     {
-                        if (!Handler.Player.Running &&
-                            !Handler.Pull)
-                        {
-                            Handler.Player.Running = true;
+                        Handler.Player.Running = true;
 
-                            Label? label = ui?.GetLabel("Running");
-                            if (label != null)
-                            {
-                                label.Opacity = 1;
-                                label.TextColor = Color.Red;
-                            }
+                        Label? label = ui?.GetLabel("Running");
+                        if (label != null)
+                        {
+                            label.Opacity = 1;
+                            label.TextColor = Color.Red;
                         }
                     }
-                    else
+                }
+                else
+                {
+                    if (Handler.Player.Running)
                     {
-                        if (Handler.Player.Running)
-                        {
-                            Handler.Player.Running = false;
+                        Handler.Player.Running = false;
 
-                            Label? label = ui?.GetLabel("Running");
-                            if (label != null)
-                            {
-                                label.Opacity = 0.6f;
-                                label.TextColor = Color.White;
-                            }
+                        Label? label = ui?.GetLabel("Running");
+                        if (label != null)
+                        {
+                            label.Opacity = 0.6f;
+                            label.TextColor = Color.White;
                         }
                     }
                 }
@@ -659,50 +662,53 @@ namespace Despicaville.Scenes
 
                 if (Handler.Player.Location != null)
                 {
-                    Tile? vehicle = WorldUtil.GetVehicle(Handler.Player.Location);
-                    if (vehicle != null)
+                    if (Handler.InVehicle)
                     {
                         #region In Car
 
-                        if (InputManager.KeyDown("Up"))
+                        Tile? vehicle = WorldUtil.GetVehicle(Handler.Player.Location);
+                        if (vehicle != null)
                         {
-                            Handler.Player.Job.Tasks.Add(new Drive
+                            if (InputManager.KeyDown("Up"))
                             {
-                                Name = "Drive",
-                                Owner_Character = Handler.Player,
-                                StartTime = new TimeHandler(TimeManager.Now),
-                                Direction = Direction.North
-                            });
-                        }
-                        else if (InputManager.KeyDown("Right"))
-                        {
-                            Handler.Player.Job.Tasks.Add(new Drive
+                                Handler.Player.Job.Tasks.Add(new Drive
+                                {
+                                    Name = "Drive",
+                                    Owner_Character = Handler.Player,
+                                    StartTime = new TimeHandler(TimeManager.Now),
+                                    Direction = Direction.North
+                                });
+                            }
+                            else if (InputManager.KeyDown("Right"))
                             {
-                                Name = "Drive",
-                                Owner_Character = Handler.Player,
-                                StartTime = new TimeHandler(TimeManager.Now),
-                                Direction = Direction.East
-                            });
-                        }
-                        else if (InputManager.KeyDown("Down"))
-                        {
-                            Handler.Player.Job.Tasks.Add(new Drive
+                                Handler.Player.Job.Tasks.Add(new Drive
+                                {
+                                    Name = "Drive",
+                                    Owner_Character = Handler.Player,
+                                    StartTime = new TimeHandler(TimeManager.Now),
+                                    Direction = Direction.East
+                                });
+                            }
+                            else if (InputManager.KeyDown("Down"))
                             {
-                                Name = "Drive",
-                                Owner_Character = Handler.Player,
-                                StartTime = new TimeHandler(TimeManager.Now),
-                                Direction = Direction.South
-                            });
-                        }
-                        else if (InputManager.KeyDown("Left"))
-                        {
-                            Handler.Player.Job.Tasks.Add(new Drive
+                                Handler.Player.Job.Tasks.Add(new Drive
+                                {
+                                    Name = "Drive",
+                                    Owner_Character = Handler.Player,
+                                    StartTime = new TimeHandler(TimeManager.Now),
+                                    Direction = Direction.South
+                                });
+                            }
+                            else if (InputManager.KeyDown("Left"))
                             {
-                                Name = "Drive",
-                                Owner_Character = Handler.Player,
-                                StartTime = new TimeHandler(TimeManager.Now),
-                                Direction = Direction.West
-                            });
+                                Handler.Player.Job.Tasks.Add(new Drive
+                                {
+                                    Name = "Drive",
+                                    Owner_Character = Handler.Player,
+                                    StartTime = new TimeHandler(TimeManager.Now),
+                                    Direction = Direction.West
+                                });
+                            }
                         }
 
                         #endregion
@@ -1069,81 +1075,90 @@ namespace Despicaville.Scenes
                         }
                     }
                 }
-                else if (Handler.Combat &&
-                         InputManager.Mouse.RB_Pressed)
+                else if (InputManager.Mouse.RB_Pressed)
                 {
-                    #region Get Ranged Target
-
-                    Character? target = null;
-
-                    if (CombatUtil.CanAttack_Ranged(Handler.Player))
+                    if (Handler.Combat)
                     {
-                        List<Tile> visible = Handler.VisibleTiles[Handler.Player.ID];
+                        Character? target = CombatUtil.GetRangedTarget();
 
-                        int count = visible.Count;
-                        for (int i = 0; i < count; i++)
+                        if (Handler.Player.Location != null)
                         {
-                            Tile tile = visible[i];
-                            if (tile.Visible &&
-                                tile.Location != null)
+                            if (target?.Location != null &&
+                                !WorldUtil.NextTo(target.Location, Handler.Player.Location))
                             {
-                                target = WorldUtil.GetCharacter(tile.Location, false);
-                                break;
+                                #region Aimed Attack
+
+                                Handler.Interaction_Character = target;
+                                MenuManager.GetMenu("Combat")?.Open();
+
+                                #endregion
+                            }
+                            else
+                            {
+                                #region Push
+
+                                Location? location = null;
+
+                                if (Handler.Player.Direction == Direction.North)
+                                {
+                                    location = new Location(Handler.Player.Location.X, Handler.Player.Location.Y - 1, 1);
+                                }
+                                else if (Handler.Player.Direction == Direction.East)
+                                {
+                                    location = new Location(Handler.Player.Location.X + 1, Handler.Player.Location.Y, 1);
+                                }
+                                else if (Handler.Player.Direction == Direction.South)
+                                {
+                                    location = new Location(Handler.Player.Location.X, Handler.Player.Location.Y + 1, 1);
+                                }
+                                else if (Handler.Player.Direction == Direction.West)
+                                {
+                                    location = new Location(Handler.Player.Location.X - 1, Handler.Player.Location.Y, 1);
+                                }
+
+                                if (location != null)
+                                {
+                                    Handler.Player.Job.Tasks.Add(new Push
+                                    {
+                                        Name = "Push",
+                                        Owner_Character = Handler.Player,
+                                        StartTime = new TimeHandler(TimeManager.Now),
+                                        Location = location,
+                                        Direction = Handler.Player.Direction
+                                    });
+                                }
+
+                                #endregion
                             }
                         }
                     }
-
-                    #endregion
-
-                    if (Handler.Player.Location != null)
+                    else if (Handler.InVehicle)
                     {
-                        if (target?.Location != null &&
-                            !WorldUtil.NextTo(target.Location, Handler.Player.Location))
+                        #region Vehicle Special
+
+                        if (Handler.Player.Location != null)
                         {
-                            #region Aimed Attack
-
-                            Handler.Interaction_Character = target;
-                            MenuManager.GetMenu("Combat")?.Open();
-
-                            #endregion
-                        }
-                        else
-                        {
-                            #region Push
-
-                            Location? location = null;
-
-                            if (Handler.Player.Direction == Direction.North)
+                            Tile? vehicle = WorldUtil.GetVehicle(Handler.Player.Location);
+                            if (vehicle?.Region != null)
                             {
-                                location = new Location(Handler.Player.Location.X, Handler.Player.Location.Y - 1, 1);
-                            }
-                            else if (Handler.Player.Direction == Direction.East)
-                            {
-                                location = new Location(Handler.Player.Location.X + 1, Handler.Player.Location.Y, 1);
-                            }
-                            else if (Handler.Player.Direction == Direction.South)
-                            {
-                                location = new Location(Handler.Player.Location.X, Handler.Player.Location.Y + 1, 1);
-                            }
-                            else if (Handler.Player.Direction == Direction.West)
-                            {
-                                location = new Location(Handler.Player.Location.X - 1, Handler.Player.Location.Y, 1);
-                            }
-
-                            if (location != null)
-                            {
-                                Handler.Player.Job.Tasks.Add(new Push
+                                if (!string.IsNullOrEmpty(vehicle.Name))
                                 {
-                                    Name = "Push",
-                                    Owner_Character = Handler.Player,
-                                    StartTime = new TimeHandler(TimeManager.Now),
-                                    Location = location,
-                                    Direction = Handler.Player.Direction
-                                });
+                                    if (vehicle.Name.Contains("Police"))
+                                    {
+                                        if (!vehicle.IsLightSource)
+                                        {
+                                            GameUtil.PoliceLights_TurnOn(vehicle);
+                                        }
+                                        else
+                                        {
+                                            GameUtil.PoliceLights_TurnOff(vehicle);
+                                        }
+                                    }
+                                }
                             }
-
-                            #endregion
                         }
+
+                        #endregion
                     }
                 }
 
@@ -1221,6 +1236,15 @@ namespace Despicaville.Scenes
                     Handler.Trading_InventoryID.Clear();
 
                     MenuManager.GetMenu("Inventory")?.Open();
+                }
+
+                #endregion
+
+                #region Map
+
+                if (InputManager.KeyPressed("Map"))
+                {
+                    Handler.WorldMap_Visible = !Handler.WorldMap_Visible;
                 }
 
                 #endregion

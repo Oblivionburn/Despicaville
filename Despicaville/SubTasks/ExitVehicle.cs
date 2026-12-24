@@ -123,7 +123,12 @@ namespace Despicaville.SubTasks
 
                     Owner_Character.Location = new Location(location.X, location.Y);
                     Owner_Character.Region = new Region(bottom_tile.Region.X, bottom_tile.Region.Y, Owner_Character.Region.Width, Owner_Character.Region.Height);
-                    Owner_Character.Visible = true;
+                    //Owner_Character.Visible = true;
+
+                    if (Owner_Character.Type == "Player")
+                    {
+                        Handler.InVehicle = false;
+                    }
                 }
             }
         }

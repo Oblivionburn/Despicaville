@@ -6,6 +6,7 @@ using OP_Engine.Controls;
 using OP_Engine.Menus;
 using OP_Engine.Rendering;
 using OP_Engine.Tiles;
+using OP_Engine.Time;
 
 namespace Despicaville.Util
 {
@@ -234,6 +235,56 @@ namespace Despicaville.Util
             DynamicLighting.Parameters["light_map_resolution"].SetValue(new Vector2(Handler.light_resolution.X, Handler.light_resolution.Y));
             DynamicLighting.Parameters["render_target"].SetValue(renderTarget);
 
+            CreateLightMap(black);
+            DynamicLighting.Parameters["light_map"].SetValue(DynamicLighting_LightMap);
+
+            //Convert ambient lighting RGB
+            float Lighting_R = RenderingManager.Lighting.DrawColor.R / 255f;
+            float Lighting_G = RenderingManager.Lighting.DrawColor.G / 255f;
+            float Lighting_B = RenderingManager.Lighting.DrawColor.B / 255f;
+            float Lighting_A = RenderingManager.Lighting.DrawColor.A / 255f;
+            Vector4 lighting = new(Lighting_R, Lighting_G, Lighting_B, Lighting_A);
+            DynamicLighting.Parameters["ambient_light"].SetValue(lighting);
+
+            GetLights();
+            if (Handler.light_count > 0)
+            {
+                DynamicLighting.Parameters["light_count"].SetValue(Handler.light_count);
+                DynamicLighting.Parameters["lights"].SetValue(Handler.lights.ToArray());
+                DynamicLighting.Parameters["light_colors"].SetValue(Handler.light_colors.ToArray());
+            }
+
+            if (DynamicLighting_Render.Width != Main.Game.Resolution.X ||
+                DynamicLighting_Render.Height != Main.Game.Resolution.Y)
+            {
+                DynamicLighting_Render = new RenderTarget2D(Main.Game.GraphicsManager.GraphicsDevice, Main.Game.Resolution.X, Main.Game.Resolution.Y);
+            }
+
+            Main.Game.GraphicsManager.GraphicsDevice.SetRenderTarget(DynamicLighting_Render);
+            Main.Game.GraphicsManager.GraphicsDevice.Clear(Color.Transparent);
+
+            //Apply shader to buffer texture
+            Main.Game.SpriteBatch.Begin(SpriteSortMode.Immediate, BlendState.NonPremultiplied, null, null, null, DynamicLighting);
+            Main.Game.SpriteBatch.Draw(renderTarget, new Rectangle(0, 0, renderTarget.Width, renderTarget.Height), Color.White);
+            Main.Game.SpriteBatch.End();
+
+            //Replace buffer texture with version that has lighting applied
+            Main.Game.GraphicsManager.GraphicsDevice.SetRenderTarget(renderTarget);
+            Main.Game.SpriteBatch.Begin(SpriteSortMode.Immediate, BlendState.NonPremultiplied);
+            Main.Game.SpriteBatch.Draw(DynamicLighting_Render, new Rectangle(0, 0, DynamicLighting_Render.Width, DynamicLighting_Render.Height), Color.White);
+            Main.Game.SpriteBatch.End();
+        }
+
+        private static void CreateLightMap(Texture2D black)
+        {
+            if (Main.Game == null ||
+                DynamicLighting_LightMap == null ||
+                Main.Game.GraphicsManager == null ||
+                Main.Game.SpriteBatch == null)
+            {
+                return;
+            }
+
             if (DynamicLighting_LightMap.Width != Handler.light_resolution.X ||
                 DynamicLighting_LightMap.Height != Handler.light_resolution.Y)
             {
@@ -300,25 +351,62 @@ namespace Despicaville.Util
             }
 
             Main.Game.SpriteBatch.End();
+        }
 
-            DynamicLighting.Parameters["light_map"].SetValue(DynamicLighting_LightMap);
-
-            //Convert ambient lighting RGB
-            float Lighting_R = RenderingManager.Lighting.DrawColor.R / 255f;
-            float Lighting_G = RenderingManager.Lighting.DrawColor.G / 255f;
-            float Lighting_B = RenderingManager.Lighting.DrawColor.B / 255f;
-            float Lighting_A = RenderingManager.Lighting.DrawColor.A / 255f;
-            Vector4 lighting = new(Lighting_R, Lighting_G, Lighting_B, Lighting_A);
-            DynamicLighting.Parameters["ambient_light"].SetValue(lighting);
+        private static void GetLights()
+        {
+            if (Main.Game == null)
+            {
+                return;
+            }
 
             Handler.light_count = 0;
             Handler.lights.Clear();
             Handler.light_colors.Clear();
 
-            int light_source_count = Handler.dynamic_lights.Count;
-            for (int l = 0; l < light_source_count; l++)
+            for (int l = 0; l < Handler.dynamic_lights.Count; l++)
             {
                 Tile dynamic_light = Handler.dynamic_lights[l];
+
+                if (!string.IsNullOrEmpty(dynamic_light.Name) &&
+                    !string.IsNullOrEmpty(dynamic_light.Type) &&
+                    dynamic_light.Type.Contains("Police") &&
+                    TimeManager.Now != null)
+                {
+                    if (dynamic_light.Name == "Red")
+                    {
+                        if (TimeManager.Now.Seconds <= 1 ||
+                            (TimeManager.Now.Seconds >= 9 && TimeManager.Now.Seconds <= 11) ||
+                            (TimeManager.Now.Seconds >= 19 && TimeManager.Now.Seconds <= 21) ||
+                            (TimeManager.Now.Seconds >= 29 && TimeManager.Now.Seconds <= 31) ||
+                            (TimeManager.Now.Seconds >= 39 && TimeManager.Now.Seconds <= 41) ||
+                            (TimeManager.Now.Seconds >= 49 && TimeManager.Now.Seconds <= 51) ||
+                            TimeManager.Now.Seconds >= 59)
+                        {
+                            dynamic_light.IsLightSource = true;
+                        }
+                        else
+                        {
+                            dynamic_light.IsLightSource = false;
+                        }
+                    }
+                    else if (dynamic_light.Name == "Blue")
+                    {
+                        if ((TimeManager.Now.Seconds >= 4 && TimeManager.Now.Seconds <= 6) ||
+                            (TimeManager.Now.Seconds >= 14 && TimeManager.Now.Seconds <= 16) ||
+                            (TimeManager.Now.Seconds >= 24 && TimeManager.Now.Seconds <= 26) ||
+                            (TimeManager.Now.Seconds >= 34 && TimeManager.Now.Seconds <= 36) ||
+                            (TimeManager.Now.Seconds >= 44 && TimeManager.Now.Seconds <= 46) ||
+                            (TimeManager.Now.Seconds >= 54 && TimeManager.Now.Seconds <= 56))
+                        {
+                            dynamic_light.IsLightSource = true;
+                        }
+                        else
+                        {
+                            dynamic_light.IsLightSource = false;
+                        }
+                    }
+                }
 
                 if (dynamic_light.Region == null ||
                     !dynamic_light.IsLightSource)
@@ -342,8 +430,8 @@ namespace Despicaville.Util
 
                 Handler.light_count++;
 
-                float half_width = Main.Game.TileSize.X / 2;
-                float half_height = Main.Game.TileSize.Y / 2;
+                float half_width = Main.Game.TileSize_X / 2;
+                float half_height = Main.Game.TileSize_Y / 2;
 
                 Vector2 region_center_point = new(dynamic_light.Region.X + half_width, dynamic_light.Region.Y + half_height);
                 Handler.lights.Add(region_center_point);
@@ -354,31 +442,6 @@ namespace Despicaville.Util
                 float a = dynamic_light.LightColor.A / 255f;
                 Handler.light_colors.Add(new(r, g, b, a));
             }
-
-            if (DynamicLighting_Render.Width != Main.Game.Resolution.X ||
-                DynamicLighting_Render.Height != Main.Game.Resolution.Y)
-            {
-                DynamicLighting_Render = new RenderTarget2D(Main.Game.GraphicsManager.GraphicsDevice, Main.Game.Resolution.X, Main.Game.Resolution.Y);
-            }
-
-            if (Handler.light_count > 0)
-            {
-                DynamicLighting.Parameters["light_count"].SetValue(Handler.light_count);
-                DynamicLighting.Parameters["lights"].SetValue(Handler.lights.ToArray());
-                DynamicLighting.Parameters["light_colors"].SetValue(Handler.light_colors.ToArray());
-            }
-
-            Main.Game.GraphicsManager.GraphicsDevice.SetRenderTarget(DynamicLighting_Render);
-            Main.Game.GraphicsManager.GraphicsDevice.Clear(Color.Transparent);
-
-            Main.Game.SpriteBatch.Begin(SpriteSortMode.Immediate, BlendState.NonPremultiplied, null, null, null, DynamicLighting);
-            Main.Game.SpriteBatch.Draw(renderTarget, new Rectangle(0, 0, renderTarget.Width, renderTarget.Height), Color.White);
-            Main.Game.SpriteBatch.End();
-
-            Main.Game.GraphicsManager.GraphicsDevice.SetRenderTarget(renderTarget);
-            Main.Game.SpriteBatch.Begin(SpriteSortMode.Immediate, BlendState.NonPremultiplied);
-            Main.Game.SpriteBatch.Draw(DynamicLighting_Render, new Rectangle(0, 0, DynamicLighting_Render.Width, DynamicLighting_Render.Height), Color.White);
-            Main.Game.SpriteBatch.End();
         }
     }
 }

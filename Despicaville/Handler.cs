@@ -43,6 +43,7 @@ namespace Despicaville
         public static bool Menu_Inventory;
         public static bool WorldMap_Visible;
         public static bool Combat;
+        public static bool InVehicle;
 
         public static bool Pull;
         public static long Pull_ID;
@@ -65,7 +66,7 @@ namespace Despicaville
         public static Tile? Interaction_Tile = null;
         public static Character? Interaction_Character = null;
 
-        public static int light_tile_distance = 4;
+        public static int light_tile_distance = 6;
         public static float light_radius = 0;
         public static Point light_resolution;
         public static int light_count = 0;

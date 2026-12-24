@@ -182,13 +182,6 @@ namespace Despicaville
             }
 
             Game.RenderingManager.Draw(Window, Game.GraphicsManager, Game.SpriteBatch, new Point(Game.ScreenWidth, Game.ScreenHeight));
-
-            //if (Game.Debugging)
-            //{
-            //    Game.SpriteBatch.Begin();
-            //    Game.SpriteBatch.Draw(ShaderUtil.DynamicLighting_LightMap, new Rectangle(0, 0, Handler.light_resolution.X, Handler.light_resolution.Y), Color.White);
-            //    Game.SpriteBatch.End();
-            //}
         }
 
         private void LoadComponents()

@@ -137,6 +137,32 @@ namespace Despicaville.Util
             }
         }
 
+        public static Character? GetRangedTarget()
+        {
+            if (Handler.Player == null)
+            {
+                return null;
+            }
+
+            if (CanAttack_Ranged(Handler.Player))
+            {
+                List<Tile> visible = Handler.VisibleTiles[Handler.Player.ID];
+
+                int count = visible.Count;
+                for (int i = 0; i < count; i++)
+                {
+                    Tile tile = visible[i];
+                    if (tile.Visible &&
+                        tile.Location != null)
+                    {
+                        return WorldUtil.GetCharacter(tile.Location, false);
+                    }
+                }
+            }
+
+            return null;
+        }
+
         public static bool IsSevered(BodyPart bodyPart)
         {
             if (bodyPart != null)

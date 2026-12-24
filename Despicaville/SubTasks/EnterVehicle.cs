@@ -35,7 +35,12 @@ namespace Despicaville.SubTasks
                 Owner_Character.Location = new Location(vehicle.Location.X, vehicle.Location.Y);
                 Owner_Character.Region = new Region(vehicle.Region.X + Main.Game.TileSize_X, vehicle.Region.Y + Main.Game.TileSize_Y,
                     Owner_Character.Region.Width, Owner_Character.Region.Height);
-                Owner_Character.Visible = false;
+                //Owner_Character.Visible = false;
+
+                if (Owner_Character.Type == "Player")
+                {
+                    Handler.InVehicle = true;
+                }
             }
         }
     }

@@ -2270,6 +2270,7 @@ namespace Despicaville.Util
                                                 {
                                                     Tile police_car = new()
                                                     {
+                                                        ID = Handler.GetID(),
                                                         Name = "Police Car",
                                                         Type = "Vehicle",
                                                         Location = new Location(x, y - 1),
@@ -2305,6 +2306,7 @@ namespace Despicaville.Util
                                                 {
                                                     Tile police_car = new()
                                                     {
+                                                        ID = Handler.GetID(),
                                                         Name = "Police Car",
                                                         Type = "Vehicle",
                                                         Location = new Location(x + 1, y),
@@ -2340,6 +2342,7 @@ namespace Despicaville.Util
                                                 {
                                                     Tile police_car = new()
                                                     {
+                                                        ID = Handler.GetID(),
                                                         Name = "Police Car",
                                                         Type = "Vehicle",
                                                         Location = new Location(x, y + 1),
@@ -2375,6 +2378,7 @@ namespace Despicaville.Util
                                                 {
                                                     Tile police_car = new()
                                                     {
+                                                        ID = Handler.GetID(),
                                                         Name = "Police Car",
                                                         Type = "Vehicle",
                                                         Location = new Location(x - 1, y),
