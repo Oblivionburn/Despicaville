@@ -1,4 +1,5 @@
 ﻿using System;
+using Microsoft.Xna.Framework;
 using OP_Engine.Jobs;
 using OP_Engine.Utility;
 using OP_Engine.Tiles;
@@ -275,7 +276,7 @@ namespace Despicaville.SubTasks
             if (Main.Game == null ||
                 Owner_Character?.Location == null ||
                 Handler.Player == null ||
-                vehicle == null)
+                vehicle?.Location == null)
             {
                 return;
             }
@@ -295,6 +296,76 @@ namespace Despicaville.SubTasks
                 Owner_Character.Region = new Region(bottom_tile.Region.X, bottom_tile.Region.Y, bottom_tile.Region.Width, bottom_tile.Region.Height);
                 vehicle.Region = new Region(bottom_tile.Region.X - Main.Game.TileSize_X, bottom_tile.Region.Y - Main.Game.TileSize_Y,
                     Main.Game.TileSize_X * 3, Main.Game.TileSize_Y * 3);
+            }
+
+            Layer? pathing_tiles = map?.GetLayer("PathingTiles");
+            if (pathing_tiles == null)
+            {
+                return;
+            }
+
+            float min_y = vehicle.Location.Y - 1;
+            float max_y = min_y + 2;
+            float min_x = vehicle.Location.X - 1;
+            float max_x = min_x + 2;
+
+            for (float y = min_y; y <= max_y; y++)
+            {
+                for (float x = min_x; x <= max_x; x++)
+                {
+                    Tile? pathing_tile = pathing_tiles.GetTile(new Vector2(x, y));
+                    if (pathing_tile != null)
+                    {
+                        Pathing.UpdatePathingTile(pathing_tile, true);
+                    }
+                }
+            }
+
+            switch (Direction)
+            {
+                case Direction.North:
+                    for (float x = min_x; x <= max_x; x++)
+                    {
+                        Tile? south = pathing_tiles.GetTile(new Vector2(x, vehicle.Location.Y + 2));
+                        if (south != null)
+                        {
+                            Pathing.UpdatePathingTile(south, false);
+                        }
+                    }
+                    break;
+
+                case Direction.East:
+                    for (float y = min_y; y <= max_y; y++)
+                    {
+                        Tile? west = pathing_tiles.GetTile(new Vector2(vehicle.Location.X - 2, y));
+                        if (west != null)
+                        {
+                            Pathing.UpdatePathingTile(west, false);
+                        }
+                    }
+                    break;
+
+                case Direction.South:
+                    for (float x = min_x; x <= max_x; x++)
+                    {
+                        Tile? north = pathing_tiles.GetTile(new Vector2(x, vehicle.Location.Y - 2));
+                        if (north != null)
+                        {
+                            Pathing.UpdatePathingTile(north, false);
+                        }
+                    }
+                    break;
+
+                case Direction.West:
+                    for (float y = min_y; y <= max_y; y++)
+                    {
+                        Tile? east = pathing_tiles.GetTile(new Vector2(vehicle.Location.X + 2, y));
+                        if (east != null)
+                        {
+                            Pathing.UpdatePathingTile(east, false);
+                        }
+                    }
+                    break;
             }
 
             WorldUtil.SetCurrentMap(Owner_Character);

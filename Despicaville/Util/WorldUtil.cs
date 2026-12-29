@@ -715,34 +715,91 @@ namespace Despicaville.Util
             if (Handler.Pull_Tile?.Location != null)
             {
                 Map? map = GetMap();
-                Layer? middle_tiles = map?.GetLayer("MiddleTiles");
+                if (map == null)
+                {
+                    return;
+                }
+
+                Layer? middle_tiles = map.GetLayer("MiddleTiles");
                 if (middle_tiles == null)
                 {
                     return;
                 }
 
+                Layer? pathing_tiles = map.GetLayer("PathingTiles");
+                if (pathing_tiles == null)
+                {
+                    return;
+                }
+
                 Location newLocation = new(Handler.Pull_Tile.Location.X, Handler.Pull_Tile.Location.Y);
+
                 switch (direction)
                 {
                     case Direction.North:
                         newLocation.Y--;
                         SwapTiles(middle_tiles, Handler.Pull_Tile, newLocation);
+
+                        if (Handler.Pull_Tile.BlocksMovement)
+                        {
+                            Tile? south = pathing_tiles.GetTile(new Vector2(newLocation.X, newLocation.Y + 1));
+                            if (south != null)
+                            {
+                                Pathing.UpdatePathingTile(south, false);
+                            }
+                        }
                         break;
 
                     case Direction.East:
                         newLocation.X++;
                         SwapTiles(middle_tiles, Handler.Pull_Tile, newLocation);
+
+                        if (Handler.Pull_Tile.BlocksMovement)
+                        {
+                            Tile? west = pathing_tiles.GetTile(new Vector2(newLocation.X - 1, newLocation.Y));
+                            if (west != null)
+                            {
+                                Pathing.UpdatePathingTile(west, false);
+                            }
+                        }
                         break;
 
                     case Direction.South:
                         newLocation.Y++;
                         SwapTiles(middle_tiles, Handler.Pull_Tile, newLocation);
+
+                        if (Handler.Pull_Tile.BlocksMovement)
+                        {
+                            Tile? north = pathing_tiles.GetTile(new Vector2(newLocation.X, newLocation.Y - 1));
+                            if (north != null)
+                            {
+                                Pathing.UpdatePathingTile(north, false);
+                            }
+                        }
                         break;
 
                     case Direction.West:
                         newLocation.X--;
                         SwapTiles(middle_tiles, Handler.Pull_Tile, newLocation);
+
+                        if (Handler.Pull_Tile.BlocksMovement)
+                        {
+                            Tile? east = pathing_tiles.GetTile(new Vector2(newLocation.X + 1, newLocation.Y));
+                            if (east != null)
+                            {
+                                Pathing.UpdatePathingTile(east, false);
+                            }
+                        }
                         break;
+                }
+
+                if (Handler.Pull_Tile.BlocksMovement)
+                {
+                    Tile? pathing_tile = pathing_tiles.GetTile(newLocation.ToVector2);
+                    if (pathing_tile != null)
+                    {
+                        Pathing.UpdatePathingTile(pathing_tile, true);
+                    }
                 }
             }
         }
@@ -757,6 +814,73 @@ namespace Despicaville.Util
             }
 
             SwapTiles(middle_tiles, tile, newLocation);
+        }
+
+        public static void PullCharacter_SetLocation(Direction direction)
+        {
+            if (Handler.Pull_Character?.Location == null ||
+                Handler.Pull_Character.Destination == null)
+            {
+                return;
+            }
+
+            Map? map = GetMap();
+            if (map == null)
+            {
+                return;
+            }
+
+            Layer? pathing_tiles = map.GetLayer("PathingTiles");
+            if (pathing_tiles == null)
+            {
+                return;
+            }
+
+            Location newLocation = new(Handler.Pull_Character.Destination.X, Handler.Pull_Character.Destination.Y);
+
+            Handler.Pull_Character.Location = newLocation;
+            CharacterUtil.UpdateGear(Handler.Pull_Character);
+
+            Tile? pathing_tile = pathing_tiles.GetTile(newLocation.ToVector2);
+            if (pathing_tile != null)
+            {
+                Pathing.UpdatePathingTile(pathing_tile, true);
+            }
+
+            switch (direction)
+            {
+                case Direction.North:
+                    Tile? south = pathing_tiles.GetTile(new Vector2(newLocation.X, newLocation.Y + 1));
+                    if (south != null)
+                    {
+                        Pathing.UpdatePathingTile(south, false);
+                    }
+                    break;
+
+                case Direction.East:
+                    Tile? west = pathing_tiles.GetTile(new Vector2(newLocation.X - 1, newLocation.Y));
+                    if (west != null)
+                    {
+                        Pathing.UpdatePathingTile(west, false);
+                    }
+                    break;
+
+                case Direction.South:
+                    Tile? north = pathing_tiles.GetTile(new Vector2(newLocation.X, newLocation.Y - 1));
+                    if (north != null)
+                    {
+                        Pathing.UpdatePathingTile(north, false);
+                    }
+                    break;
+
+                case Direction.West:
+                    Tile? east = pathing_tiles.GetTile(new Vector2(newLocation.X + 1, newLocation.Y));
+                    if (east != null)
+                    {
+                        Pathing.UpdatePathingTile(east, false);
+                    }
+                    break;
+            }
         }
 
         public static void Push_Character(Character character, Location newLocation)

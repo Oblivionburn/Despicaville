@@ -3,6 +3,7 @@ using System.IO;
 using System.Xml;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using OP_Engine.Tiles;
 using OP_Engine.Utility;
 using OP_Engine.Scenes;
@@ -10,7 +11,6 @@ using OP_Engine.Inventories;
 using OP_Engine.Characters;
 using OP_Engine.Enums;
 using OP_Engine.Jobs;
-using Microsoft.Xna.Framework.Graphics;
 
 namespace Despicaville.Util
 {
@@ -1460,22 +1460,26 @@ namespace Despicaville.Util
             Layer roof_tiles = NewLayer(map, "RoofTiles");
             map.Layers.Add(roof_tiles);
 
+            Layer pathing_tiles = NewLayer(map, "PathingTiles");
+            map.Layers.Add(pathing_tiles);
+
             total = 0;
             current = 0;
 
-            total += (bottom_tiles.Columns * bottom_tiles.Rows) * 5;
+            total += (bottom_tiles.Columns * bottom_tiles.Rows) * 6;
 
-            AddNewTiles(map, bottom_tiles);
+            AddNewTiles(bottom_tiles, map);
             UpdateMiddleTiles(middle_tiles);
+            AddVehicles(vehicle_tiles, bottom_tiles);
+            AddRoofTiles(roof_tiles, bottom_tiles, middle_tiles, room_tiles);
+            AddPathingTiles(pathing_tiles, bottom_tiles, middle_tiles, vehicle_tiles);
 
             AssignOwners(middle_tiles);
             AssignOwners(top_tiles);
-
-            AddRoofTiles(bottom_tiles, middle_tiles, room_tiles, roof_tiles);
+            
             AddRooms();
             AddRoomConnections();
             ConnectParkingToRoads(bottom_tiles, middle_tiles);
-            AddVehicles(bottom_tiles, vehicle_tiles);
 
             Scene? gameplay = SceneManager.GetScene("Gameplay");
             if (gameplay != null)
@@ -1511,7 +1515,7 @@ namespace Despicaville.Util
             };
         }
 
-        private static void AddNewTiles(Map map, Layer bottom_tiles)
+        private static void AddNewTiles(Layer bottom_tiles, Map map)
         {
             for (int y = 0; y < bottom_tiles.Rows; y++)
             {
@@ -1948,17 +1952,17 @@ namespace Despicaville.Util
             }
         }
 
-        #endregion
-
-        private static void AddRoofTiles(Layer bottom_tiles, Layer middle_tiles, Layer room_tiles, Layer roof_tiles)
+        private static void AddRoofTiles(Layer roof_tiles, Layer bottom_tiles, Layer middle_tiles, Layer room_tiles)
         {
             if (Main.Game == null)
             {
                 return;
             }
 
-            foreach (Tile bottom_tile in bottom_tiles.Tiles)
+            int count = bottom_tiles.Tiles.Count;
+            for (int i = 0; i < count; i++)
             {
+                Tile bottom_tile = bottom_tiles.Tiles[i];
                 if (bottom_tile.Location == null)
                 {
                     continue;
@@ -1966,87 +1970,202 @@ namespace Despicaville.Util
 
                 Tile roof_tile = new()
                 {
-                    Location = new Location(bottom_tile.Location.X, bottom_tile.Location.Y, 0)
+                    Location = new Location(bottom_tile.Location.X, bottom_tile.Location.Y, 0),
+                    Region = new Region((int)bottom_tile.Location.X * Main.Game.TileSize.X, (int)bottom_tile.Location.Y * Main.Game.TileSize.Y, Main.Game.TileSize.X, Main.Game.TileSize.Y)
                 };
-                roof_tile.Region = new Region((int)roof_tile.Location.X * Main.Game.TileSize.X, (int)roof_tile.Location.Y * Main.Game.TileSize.Y, Main.Game.TileSize.X, Main.Game.TileSize.Y);
                 roof_tiles.Tiles.Add(roof_tile);
 
                 if (bottom_tile.Name != null &&
                     bottom_tile.Name.Contains("Wall"))
                 {
                     roof_tile.Texture = Handler.GetTexture("Roof");
-                    if (roof_tile.Texture != null)
+                }
+
+                Tile middle_tile = middle_tiles.Tiles[i];
+                if (roof_tile.Texture == null &&
+                    middle_tile.Location != null &&
+                    middle_tile.Name != null)
+                {
+                    if ((middle_tile.Name.Contains("Door") && !WorldUtil.NextToFence(middle_tiles, middle_tile.Location)) ||
+                         middle_tile.Name.Contains("Window"))
                     {
-                        roof_tile.Image = new Rectangle(0, 0, roof_tile.Texture.Width, roof_tile.Texture.Height);
-                        roof_tile.Visible = true;
+                        roof_tile.Texture = Handler.GetTexture("Roof");
                     }
+                }
+
+                Tile room_tile = room_tiles.Tiles[i];
+                if (roof_tile.Texture == null)
+                {
+                    if (room_tile.Name == "RoomType_Bathroom" ||
+                        room_tile.Name == "RoomType_Bedroom" ||
+                        room_tile.Name == "RoomType_Closet" ||
+                        room_tile.Name == "RoomType_GroceryStore" ||
+                        room_tile.Name == "RoomType_Hallway" ||
+                        room_tile.Name == "RoomType_Kitchen" ||
+                        room_tile.Name == "RoomType_Lounge" ||
+                        room_tile.Name == "RoomType_Office" ||
+                        room_tile.Name == "RoomType_StoreCounter" ||
+                        room_tile.Name == "RoomType_WeaponStore")
+                    {
+                        roof_tile.Texture = Handler.GetTexture("Roof");
+                    }
+                }
+
+                if (roof_tile.Texture != null)
+                {
+                    roof_tile.Image = new Rectangle(0, 0, roof_tile.Texture.Width, roof_tile.Texture.Height);
+                    roof_tile.Visible = true;
                 }
 
                 current++;
                 Handler.Loading_Percent = (current * 100) / total;
             }
+        }
 
-            foreach (Tile middle_tile in middle_tiles.Tiles)
+        private static void AddPathingTiles(Layer pathing_tiles, Layer bottom_tiles, Layer middle_tiles, Layer vehicle_tiles)
+        {
+            if (Main.Game == null)
             {
-                if (middle_tile.Location == null)
+                return;
+            }
+
+            int count = bottom_tiles.Tiles.Count;
+            for (int i = 0; i < count; i++)
+            {
+                Tile bottom_tile = bottom_tiles.Tiles[i];
+                if (bottom_tile.Location == null)
                 {
                     continue;
                 }
 
-                Tile? roof_tile = roof_tiles.GetTile(middle_tile.Location.ToVector2);
-                if (roof_tile != null)
+                Tile pathing_tile = new()
                 {
-                    if (roof_tile.Texture == null &&
-                        middle_tile.Name != null)
+                    Location = bottom_tile.Location,
+                    Region = bottom_tile.Region,
+                    BlocksMovement = bottom_tile.BlocksMovement,
+                    Visible = true
+                };
+                pathing_tiles.Tiles.Add(pathing_tile);
+
+                int neighbor_count = pathing_tile.Neighbors.Length;
+                for (int n = 0; n < neighbor_count; n++)
+                {
+                    pathing_tile.Neighbors[n] = -1;
+                }
+
+                if (!pathing_tile.BlocksMovement)
+                {
+                    Tile middle_tile = middle_tiles.Tiles[i];
+                    if (middle_tile.Name != null)
                     {
-                        if ((middle_tile.Name.Contains("Door") && !WorldUtil.NextToFence(middle_tiles, middle_tile.Location)) ||
-                             middle_tile.Name.Contains("Window"))
+                        if (middle_tile.BlocksMovement)
                         {
-                            roof_tile.Texture = Handler.GetTexture("Roof");
-                            if (roof_tile.Texture != null)
+                            if (!middle_tile.Name.Contains("Door"))
                             {
-                                roof_tile.Image = new Rectangle(0, 0, roof_tile.Texture.Width, roof_tile.Texture.Height);
-                                roof_tile.Visible = true;
+                                pathing_tile.BlocksMovement = true;
                             }
+                        }
+                        else if (middle_tile.Name.Contains("Window"))
+                        {
+                            pathing_tile.BlocksMovement = true;
                         }
                     }
                 }
+
+                if (!pathing_tile.BlocksMovement)
+                {
+                    int vehicle_count = vehicle_tiles.Tiles.Count;
+                    for (int v = 0; v < vehicle_count; v++)
+                    {
+                        Tile vehicle = vehicle_tiles.Tiles[v];
+                        if (vehicle.Location == null)
+                        {
+                            continue;
+                        }
+
+                        float min_y = vehicle.Location.Y - 1;
+                        float max_y = min_y + 2;
+                        float min_x = vehicle.Location.X - 1;
+                        float max_x = min_x + 2;
+
+                        for (float y = min_y; y <= max_y; y++)
+                        {
+                            for (float x = min_x; x <= max_x; x++)
+                            {
+                                if (pathing_tile.Location.X == x &&
+                                    pathing_tile.Location.Y == y)
+                                {
+                                    pathing_tile.BlocksMovement = true;
+                                    break;
+                                }
+                            }
+
+                            if (pathing_tile.BlocksMovement)
+                            {
+                                break;
+                            }
+                        }
+
+                        if (pathing_tile.BlocksMovement)
+                        {
+                            break;
+                        }
+                    }
+                }
+
+                Pathing.UpdatePathingTile(pathing_tile, pathing_tile.BlocksMovement);
+
+                current++;
+                Handler.Loading_Percent = (current * 100) / total;
             }
 
-            foreach (Tile room_tile in room_tiles.Tiles)
+            for (int i = 0; i < count; i++)
             {
-                if (room_tile.Location == null)
+                Tile pathing_tile = pathing_tiles.Tiles[i];
+                if (pathing_tile.Location == null)
                 {
                     continue;
                 }
 
-                Tile? roof_tile = roof_tiles.GetTile(room_tile.Location.ToVector2);
-                if (roof_tile != null)
+                Tile? north = pathing_tiles.GetTile(new Vector2(pathing_tile.Location.X, pathing_tile.Location.Y - 1));
+                if (north?.Location != null &&
+                    !north.BlocksMovement)
                 {
-                    if (roof_tile.Texture == null)
+                    pathing_tile.Neighbors[0] = (int)((north.Location.Y * pathing_tiles.Rows) + north.Location.X);
+                }
+
+                int x = (int)pathing_tile.Location.X + 1;
+                if (x < pathing_tiles.Columns)
+                {
+                    Tile? east = pathing_tiles.GetTile(new Vector2(x, pathing_tile.Location.Y));
+                    if (east?.Location != null &&
+                        !east.BlocksMovement)
                     {
-                        if (room_tile.Name == "RoomType_Bathroom" ||
-                            room_tile.Name == "RoomType_Bedroom" ||
-                            room_tile.Name == "RoomType_Closet" ||
-                            room_tile.Name == "RoomType_GroceryStore" ||
-                            room_tile.Name == "RoomType_Hallway" ||
-                            room_tile.Name == "RoomType_Kitchen" ||
-                            room_tile.Name == "RoomType_Lounge" ||
-                            room_tile.Name == "RoomType_Office" ||
-                            room_tile.Name == "RoomType_StoreCounter" ||
-                            room_tile.Name == "RoomType_WeaponStore")
-                        {
-                            roof_tile.Texture = Handler.GetTexture("Roof");
-                            if (roof_tile.Texture != null)
-                            {
-                                roof_tile.Image = new Rectangle(0, 0, roof_tile.Texture.Width, roof_tile.Texture.Height);
-                                roof_tile.Visible = true;
-                            }
-                        }
+                        pathing_tile.Neighbors[1] = (int)((east.Location.Y * pathing_tiles.Rows) + east.Location.X);
+                    }
+                }
+
+                Tile? south = pathing_tiles.GetTile(new Vector2(pathing_tile.Location.X, pathing_tile.Location.Y + 1));
+                if (south?.Location != null &&
+                    !south.BlocksMovement)
+                {
+                    pathing_tile.Neighbors[2] = (int)((south.Location.Y * pathing_tiles.Rows) + south.Location.X);
+                }
+
+                x = (int)pathing_tile.Location.X - 1;
+                if (x >= 0)
+                {
+                    Tile? west = pathing_tiles.GetTile(new Vector2(x, pathing_tile.Location.Y));
+                    if (west?.Location != null &&
+                        !west.BlocksMovement)
+                    {
+                        pathing_tile.Neighbors[3] = (int)((west.Location.Y * pathing_tiles.Rows) + west.Location.X);
                     }
                 }
             }
         }
+
+        #endregion
 
         private static void ConnectParkingToRoads(Layer bottom_tiles, Layer middle_tiles)
         {
@@ -2214,7 +2333,7 @@ namespace Despicaville.Util
             }
         }
 
-        private static void AddVehicles(Layer bottom_tiles, Layer vehicle_tiles)
+        private static void AddVehicles(Layer vehicle_tiles, Layer bottom_tiles)
         {
             if (Main.Game == null)
             {

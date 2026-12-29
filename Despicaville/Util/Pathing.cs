@@ -9,11 +9,27 @@ namespace Despicaville.Util
 {
     public static class Pathing
     {
-        private static List<Character> nearby_characters = [];
-
-        public static List<ALocation> GetPath(Layer bottom_tiles, Layer middle_tiles, Character character, Location target, int? max_distance, bool stop_next_to_tile)
+        public static List<ALocation> GetPath(Map map, Character character, Location target, int? max_distance, bool stop_next_to_tile)
         {
             List<ALocation> result = [];
+
+            Layer? bottom_tiles = map.GetLayer("BottomTiles");
+            if (bottom_tiles == null)
+            {
+                return result;
+            }
+
+            Layer? middle_tiles = map.GetLayer("MiddleTiles");
+            if (middle_tiles == null)
+            {
+                return result;
+            }
+
+            Layer? pathing_tiles = map.GetLayer("PathingTiles");
+            if (pathing_tiles == null)
+            {
+                return result;
+            }
 
             if (character.Location == null)
             {
@@ -40,7 +56,7 @@ namespace Despicaville.Util
                         Location? exit = WorldUtil.GetClosestLocation(exits, character.Location);
                         if (exit != null)
                         {
-                            result = GetPath_Tiles_NextRoom(bottom_tiles, middle_tiles, character, room, next_room, exit, max_distance, false);
+                            result = GetPath_Tiles_NextRoom(middle_tiles, pathing_tiles, character, room, next_room, exit, max_distance, false);
                         }
                     }
                 }
@@ -53,7 +69,7 @@ namespace Despicaville.Util
                         Location? exit = WorldUtil.GetClosestLocation(exits, character.Location);
                         if (exit != null)
                         {
-                            result = GetPath_Tiles(bottom_tiles, middle_tiles, character, exit, max_distance, false);
+                            result = GetPath_Tiles(pathing_tiles, character, exit, max_distance, false);
                         }
                     }
                 }
@@ -74,14 +90,14 @@ namespace Despicaville.Util
                         Location? exit = WorldUtil.GetClosestLocation(exits, character.Location);
                         if (exit != null)
                         {
-                            result = GetPath_Tiles_NextRoom(bottom_tiles, middle_tiles, character, room, next_room, exit, max_distance, false);
+                            result = GetPath_Tiles_NextRoom(middle_tiles, pathing_tiles, character, room, next_room, exit, max_distance, false);
                         }
                     }
                 }
                 else
                 {
                     //Pathing in current room
-                    result = GetPath_Tiles(bottom_tiles, middle_tiles, character, target, max_distance, stop_next_to_tile);
+                    result = GetPath_Tiles(pathing_tiles, character, target, max_distance, stop_next_to_tile);
                 }
             }
 
@@ -782,7 +798,7 @@ namespace Despicaville.Util
 
         #region Tile Pathing
 
-        private static List<ALocation> GetPath_Tiles(Layer bottom_tiles, Layer middle_tiles, Character character, Location target_location, int? max_distance, bool stop_next_to_tile)
+        private static List<ALocation> GetPath_Tiles(Layer pathing_tiles, Character character, Location target_location, int? max_distance, bool stop_next_to_tile)
         {
             List<ALocation> result = [];
 
@@ -810,39 +826,43 @@ namespace Despicaville.Util
                         break;
                     }
 
-                    if (i == 0)
+                    Tile? pathing_tile = pathing_tiles.GetTile(new Vector2(last_min.X, last_min.Y));
+                    if (pathing_tile == null)
                     {
-                        nearby_characters = WorldUtil.GetNearbyCharacters(character.ID, new Location(last_min.X, last_min.Y, 0));
-                    }
-                    else
-                    {
-                        nearby_characters.Clear();
+                        continue;
                     }
 
-                    List<ALocation> locations = GetLocations(bottom_tiles, middle_tiles, last_min);
-
-                    int count = locations.Count;
+                    int count = pathing_tile.Neighbors.Length;
                     for (int l = 0; l < count; l++)
                     {
-                        ALocation location = locations[l];
-
-                        if (!HasLocation(path, location))
+                        int index = pathing_tile.Neighbors[l];
+                        if (index < 0)
                         {
-                            int? distance_ToStart = WorldUtil.GetDistance(new Location(location.X, location.Y, 0), new Location(start.X, start.Y, 0));
-                            if (distance_ToStart != null)
-                            {
-                                location.Distance_ToStart = (int)distance_ToStart;
-                            }
-
-                            int? distance_ToDestination = WorldUtil.GetDistance(new Location(location.X, location.Y, 0), new Location(target.X, target.Y, 0));
-                            if (distance_ToDestination != null)
-                            {
-                                location.Distance_ToDestination = (int)distance_ToDestination;
-                            }
-
-                            location.Parent = last_min;
-                            open.Add(location);
+                            continue;
                         }
+
+                        Tile neighbor = pathing_tiles.Tiles[index];
+                        if (neighbor.Location == null)
+                        {
+                            continue;
+                        }
+
+                        ALocation location = new((int)neighbor.Location.X, (int)neighbor.Location.Y);
+
+                        int? distance_ToStart = WorldUtil.GetDistance(new Location(location.X, location.Y, 0), new Location(start.X, start.Y, 0));
+                        if (distance_ToStart != null)
+                        {
+                            location.Distance_ToStart = (int)distance_ToStart;
+                        }
+
+                        int? distance_ToDestination = WorldUtil.GetDistance(new Location(location.X, location.Y, 0), new Location(target.X, target.Y, 0));
+                        if (distance_ToDestination != null)
+                        {
+                            location.Distance_ToDestination = (int)distance_ToDestination;
+                        }
+
+                        location.Parent = last_min;
+                        open.Add(location);
                     }
 
                     if (open.Count > 0)
@@ -885,7 +905,7 @@ namespace Despicaville.Util
             return result;
         }
 
-        private static List<ALocation> GetPath_Tiles_NextRoom(Layer bottom_tiles, Layer middle_tiles, Character character, Map room, Map next_room, Location exit_location, int? max_distance, bool stop_next_to_tile)
+        private static List<ALocation> GetPath_Tiles_NextRoom(Layer middle_tiles, Layer pathing_tiles, Character character, Map room, Map next_room, Location exit_location, int? max_distance, bool stop_next_to_tile)
         {
             List<ALocation> result = [];
 
@@ -913,16 +933,7 @@ namespace Despicaville.Util
                         break;
                     }
 
-                    if (i == 0)
-                    {
-                        nearby_characters = WorldUtil.GetNearbyCharacters(character.ID, new Location(last_min.X, last_min.Y, 0));
-                    }
-                    else
-                    {
-                        nearby_characters.Clear();
-                    }
-
-                    List<ALocation> locations = GetLocations_NextRoom(room, next_room, bottom_tiles, middle_tiles, target, last_min);
+                    List<ALocation> locations = GetLocations_NextRoom(room, next_room, middle_tiles, pathing_tiles, target, last_min);
 
                     int count = locations.Count;
                     for (int l = 0; l < count; l++)
@@ -988,7 +999,7 @@ namespace Despicaville.Util
             return result;
         }
 
-        private static List<ALocation> GetLocations(Layer bottom_tiles, Layer middle_tiles, ALocation location)
+        private static List<ALocation> GetLocations_NextRoom(Map room, Map next_room, Layer middle_tiles, Layer pathing_tiles, ALocation target, ALocation location)
         {
             List<ALocation> locations = [];
 
@@ -997,64 +1008,50 @@ namespace Despicaville.Util
                 return locations;
             }
 
-            ALocation North = new(location.X, location.Y - 1);
-            if (Walkable(bottom_tiles, middle_tiles, North))
-            {
-                locations.Add(North);
-            }
-
-            ALocation East = new(location.X + 1, location.Y);
-            if (Walkable(bottom_tiles, middle_tiles, East))
-            {
-                locations.Add(East);
-            }
-
-            ALocation South = new(location.X, location.Y + 1);
-            if (Walkable(bottom_tiles, middle_tiles, South))
-            {
-                locations.Add(South);
-            }
-
-            ALocation West = new(location.X - 1, location.Y);
-            if (Walkable(bottom_tiles, middle_tiles, West))
-            {
-                locations.Add(West);
-            }
-
-            return locations;
-        }
-
-        private static List<ALocation> GetLocations_NextRoom(Map room, Map next_room, Layer bottom_tiles, Layer middle_tiles, ALocation target, ALocation location)
-        {
-            List<ALocation> locations = [];
-
-            if (location == null)
+            Tile? pathing_tile = pathing_tiles.GetTile(new Vector2(location.X, location.Y));
+            if (pathing_tile == null)
             {
                 return locations;
             }
 
-            ALocation North = new(location.X, location.Y - 1);
-            if (Walkable_NextRoom(room, next_room, bottom_tiles, middle_tiles, target, North))
+            int north_index = pathing_tile.Neighbors[0];
+            if (north_index >= 0)
             {
-                locations.Add(North);
+                ALocation North = new(location.X, location.Y - 1);
+                if (Walkable_NextRoom(room, next_room, middle_tiles, target, North))
+                {
+                    locations.Add(North);
+                }
             }
 
-            ALocation East = new(location.X + 1, location.Y);
-            if (Walkable_NextRoom(room, next_room, bottom_tiles, middle_tiles, target, East))
+            int east_index = pathing_tile.Neighbors[1];
+            if (east_index >= 0)
             {
-                locations.Add(East);
+                ALocation East = new(location.X + 1, location.Y);
+                if (Walkable_NextRoom(room, next_room, middle_tiles, target, East))
+                {
+                    locations.Add(East);
+                }
             }
 
-            ALocation South = new(location.X, location.Y + 1);
-            if (Walkable_NextRoom(room, next_room, bottom_tiles, middle_tiles, target, South))
+            int south_index = pathing_tile.Neighbors[2];
+            if (south_index >= 0)
             {
-                locations.Add(South);
+                ALocation South = new(location.X, location.Y + 1);
+                if (Walkable_NextRoom(room, next_room, middle_tiles, target, South))
+                {
+                    locations.Add(South);
+                }
             }
 
-            ALocation West = new(location.X - 1, location.Y);
-            if (Walkable_NextRoom(room, next_room, bottom_tiles, middle_tiles, target, West))
+            int west_index = pathing_tile.Neighbors[3];
+            if (west_index >= 0)
             {
-                locations.Add(West);
+                ALocation West = new(location.X - 1, location.Y);
+                if (Walkable_NextRoom(room, next_room, middle_tiles, target, West))
+                {
+                    locations.Add(West);
+                }
             }
 
             return locations;
@@ -1279,88 +1276,16 @@ namespace Despicaville.Util
             return false;
         }
 
-        private static bool Walkable(Layer bottom_tiles, Layer middle_tiles, ALocation ALocation)
+        private static bool Walkable_NextRoom(Map room, Map next_room, Layer middle_tiles, ALocation target, ALocation location)
         {
-            Vector2 loc = new (ALocation.X, ALocation.Y);
-
-            Tile? bottom_tile = bottom_tiles.GetTile(loc);
-            if (bottom_tile == null)
-            {
-                return false;
-            }
-
-            if (bottom_tile.BlocksMovement)
-            {
-                return false;
-            }
-
-            Tile? middle_tile = middle_tiles.GetTile(loc);
-            if (middle_tile != null &&
-                middle_tile.Name != null)
-            {
-                if (middle_tile.BlocksMovement)
-                {
-                    if (!middle_tile.Name.Contains("Door"))
-                    {
-                        return false;
-                    }
-                }
-                else if (middle_tile.Name.Contains("Window"))
-                {
-                    return false;
-                }
-            }
-
-            if (nearby_characters.Count > 0)
-            {
-                Location location = new(ALocation.X, ALocation.Y);
-                Character? other = WorldUtil.GetCharacter(nearby_characters, location, true);
-                if (other != null)
-                {
-                    return false;
-                }
-            }
-
-            return true;
-        }
-
-        private static bool Walkable_NextRoom(Map room, Map next_room, Layer bottom_tiles, Layer middle_tiles, ALocation target, ALocation location)
-        {
-            Tile? bottom_tile = bottom_tiles?.GetTile(new Vector2(location.X, location.Y));
-            if (bottom_tile == null)
-            {
-                return false;
-            }
-
-            if (bottom_tile.BlocksMovement)
-            {
-                return false;
-            }
-
             bool isDoor = false;
 
             Tile? middle_tile = middle_tiles?.GetTile(new Vector2(location.X, location.Y));
-            if (middle_tile != null)
+            if (middle_tile != null &&
+                !string.IsNullOrEmpty(middle_tile.Name) &&
+                middle_tile.Name.Contains("Door"))
             {
-                if (middle_tile.BlocksMovement)
-                {
-                    if (middle_tile.Name != null)
-                    {
-                        if (middle_tile.Name.Contains("Door"))
-                        {
-                            isDoor = true;
-                        }
-                        else
-                        {
-                            return false;
-                        }
-                    }
-                }
-                else if (middle_tile.Name != null &&
-                         middle_tile.Name.Contains("Window"))
-                {
-                    return false;
-                }
+                isDoor = true;
             }
 
             if (!isDoor)
@@ -1379,15 +1304,6 @@ namespace Despicaville.Util
 
                         return false;
                     }
-                }
-            }
-
-            if (nearby_characters.Count > 0)
-            {
-                Character? other = WorldUtil.GetCharacter(nearby_characters, new Location(location.X, location.Y), true);
-                if (other != null)
-                {
-                    return false;
                 }
             }
 
@@ -1424,6 +1340,25 @@ namespace Despicaville.Util
             }
 
             return false;
+        }
+
+        public static void UpdatePathingTile(Tile pathing_tile, bool blocksMovement)
+        {
+            pathing_tile.BlocksMovement = blocksMovement;
+
+            if (pathing_tile.BlocksMovement)
+            {
+                pathing_tile.Texture = Handler.GetTexture("Black");
+            }
+            else
+            {
+                pathing_tile.Texture = Handler.GetTexture("White");
+            }
+
+            if (pathing_tile.Texture != null)
+            {
+                pathing_tile.Image = new Rectangle(0, 0, pathing_tile.Texture.Width, pathing_tile.Texture.Height);
+            }
         }
 
         #endregion

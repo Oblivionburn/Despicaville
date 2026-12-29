@@ -406,31 +406,58 @@ namespace Despicaville.Scenes
             if (Visible &&
                 World != null)
             {
-                if (World.Maps.Count > 0)
+                Map? map = WorldUtil.GetMap();
+                if (map == null)
                 {
-                    Map map = World.Maps[0];
+                    return;
+                }
+
+                if (!Main.Game.Debugging)
+                {
                     Layer? roof_tiles = map.GetLayer("RoofTiles");
-
-                    if (!Main.Game.Debugging &&
-                        roof_tiles != null)
+                    if (roof_tiles == null)
                     {
-                        int roof_count = roof_tiles.Tiles.Count;
-                        for (int i = 0; i < roof_count; i++)
+                        return;
+                    }
+
+                    int roof_count = roof_tiles.Tiles.Count;
+                    for (int i = 0; i < roof_count; i++)
+                    {
+                        Tile tile = roof_tiles.Tiles[i];
+
+                        tile.Update(resolution);
+                        if (!tile.InView)
                         {
-                            Tile tile = roof_tiles.Tiles[i];
-
-                            tile.Update(resolution);
-                            if (!tile.InView)
-                            {
-                                //continue;
-                            }
-
-                            if (!tile.InSight &&
-                                    RenderingManager.Lighting != null)
-                            {
-                                tile.Draw(spriteBatch, resolution, RenderingManager.Lighting.DrawColor);
-                            }
+                            continue;
                         }
+
+                        if (!tile.InSight &&
+                            RenderingManager.Lighting != null)
+                        {
+                            tile.Draw(spriteBatch, resolution, RenderingManager.Lighting.DrawColor);
+                        }
+                    }
+                }
+                else
+                {
+                    Layer? pathing_tiles = map.GetLayer("PathingTiles");
+                    if (pathing_tiles == null)
+                    {
+                        return;
+                    }
+
+                    int pathing_count = pathing_tiles.Tiles.Count;
+                    for (int i = 0; i < pathing_count; i++)
+                    {
+                        Tile tile = pathing_tiles.Tiles[i];
+
+                        tile.Update(resolution);
+                        if (!tile.InView)
+                        {
+                            continue;
+                        }
+
+                        tile.Draw(spriteBatch, resolution, Color.White);
                     }
                 }
 
@@ -445,9 +472,9 @@ namespace Despicaville.Scenes
 
                 if (Handler.WorldMap_Visible)
                 {
-                    foreach (Map map in WorldGen.Worldmap)
+                    foreach (Map worldTile in WorldGen.Worldmap)
                     {
-                        map.Draw(spriteBatch, resolution, Color.White);
+                        worldTile.Draw(spriteBatch, resolution, Color.White);
                     }
 
                     if (Handler.Player != null)

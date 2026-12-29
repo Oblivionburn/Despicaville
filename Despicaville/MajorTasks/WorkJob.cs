@@ -135,8 +135,13 @@ namespace Despicaville.MajorTasks
             }
 
             Map? map = WorldUtil.GetMap();
-            Layer? bottom_tiles = map?.GetLayer("BottomTiles");
-            Layer? middle_tiles = map?.GetLayer("MiddleTiles");
+            if (map == null)
+            {
+                return;
+            }
+
+            Layer? bottom_tiles = map.GetLayer("BottomTiles");
+            Layer? middle_tiles = map.GetLayer("MiddleTiles");
 
             if (middle_tiles == null)
             {
@@ -158,7 +163,7 @@ namespace Despicaville.MajorTasks
             else if (bottom_tiles != null)
             {
                 int? distance = WorldUtil.GetDistance(Owner_Character.Location, Location) * 8;
-                List<ALocation> path = Pathing.GetPath(bottom_tiles, middle_tiles, Owner_Character, Location, distance, false);
+                List<ALocation> path = Pathing.GetPath(map, Owner_Character, Location, distance, false);
 
                 if (path.Count > 0)
                 {

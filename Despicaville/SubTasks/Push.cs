@@ -1,4 +1,5 @@
-﻿using OP_Engine.Characters;
+﻿using Microsoft.Xna.Framework;
+using OP_Engine.Characters;
 using OP_Engine.Jobs;
 using OP_Engine.Utility;
 using OP_Engine.Tiles;
@@ -412,17 +413,74 @@ namespace Despicaville.SubTasks
 
             if (moved)
             {
+                Map? map = WorldUtil.GetMap();
+                if (map == null)
+                {
+                    return;
+                }
+
+                Layer? bottom_tiles = map.GetLayer("BottomTiles");
+                if (bottom_tiles == null)
+                {
+                    return;
+                }
+
+                Layer? pathing_tiles = map.GetLayer("PathingTiles");
+                if (pathing_tiles == null)
+                {
+                    return;
+                }
+
                 if (character?.Location != null)
                 {
                     WorldUtil.Push_Character(character, newLocation);
 
-                    Map? map = WorldUtil.GetMap();
-                    Layer? bottom_tiles = map?.GetLayer("BottomTiles");
-                    Tile? bottom_tile = bottom_tiles?.GetTile(character.Location.ToVector2);
+                    Tile? bottom_tile = bottom_tiles.GetTile(character.Location.ToVector2);
                     if (bottom_tile?.Region != null)
                     {
                         character.Region = new Region(bottom_tile.Region.X, bottom_tile.Region.Y, bottom_tile.Region.Width, bottom_tile.Region.Height);
                         CharacterUtil.UpdateGear(character);
+                    }
+
+                    Tile? pathing_tile = pathing_tiles.GetTile(character.Location.ToVector2);
+                    if (pathing_tile != null)
+                    {
+                        Pathing.UpdatePathingTile(pathing_tile, true);
+
+                        switch (Direction)
+                        {
+                            case Direction.North:
+                                Tile? south = pathing_tiles.GetTile(new Vector2(character.Location.X, character.Location.Y + 1));
+                                if (south != null)
+                                {
+                                    Pathing.UpdatePathingTile(south, false);
+                                }
+                                break;
+
+                            case Direction.East:
+                                Tile? west = pathing_tiles.GetTile(new Vector2(character.Location.X - 1, character.Location.Y));
+                                if (west != null)
+                                {
+                                    Pathing.UpdatePathingTile(west, false);
+                                }
+                                break;
+
+                            case Direction.South:
+                                Tile? north = pathing_tiles.GetTile(new Vector2(character.Location.X, character.Location.Y - 1));
+                                if (north != null)
+                                {
+                                    Pathing.UpdatePathingTile(north, false);
+                                }
+                                break;
+
+                            case Direction.West:
+                                Tile? east = pathing_tiles.GetTile(new Vector2(character.Location.X + 1, character.Location.Y));
+                                if (east != null)
+                                {
+                                    Pathing.UpdatePathingTile(east, false);
+                                }
+                                break;
+                        }
                     }
 
                     if (fall ||
@@ -435,6 +493,50 @@ namespace Despicaville.SubTasks
                 {
                     WorldUtil.Push_Tile(tile, newLocation);
 
+                    if (tile.BlocksMovement)
+                    {
+                        Tile? pathing_tile = pathing_tiles.GetTile(newLocation.ToVector2);
+                        if (pathing_tile != null)
+                        {
+                            Pathing.UpdatePathingTile(pathing_tile, true);
+
+                            switch (Direction)
+                            {
+                                case Direction.North:
+                                    Tile? south = pathing_tiles.GetTile(new Vector2(newLocation.X, newLocation.Y + 1));
+                                    if (south != null)
+                                    {
+                                        Pathing.UpdatePathingTile(south, false);
+                                    }
+                                    break;
+
+                                case Direction.East:
+                                    Tile? west = pathing_tiles.GetTile(new Vector2(newLocation.X - 1, newLocation.Y));
+                                    if (west != null)
+                                    {
+                                        Pathing.UpdatePathingTile(west, false);
+                                    }
+                                    break;
+
+                                case Direction.South:
+                                    Tile? north = pathing_tiles.GetTile(new Vector2(newLocation.X, newLocation.Y - 1));
+                                    if (north != null)
+                                    {
+                                        Pathing.UpdatePathingTile(north, false);
+                                    }
+                                    break;
+
+                                case Direction.West:
+                                    Tile? east = pathing_tiles.GetTile(new Vector2(newLocation.X + 1, newLocation.Y));
+                                    if (east != null)
+                                    {
+                                        Pathing.UpdatePathingTile(east, false);
+                                    }
+                                    break;
+                            }
+                        }
+                    }
+
                     Character? blockingCharacter = WorldUtil.GetCharacter(tile.Location, false);
                     if (blockingCharacter?.Location != null)
                     {
@@ -444,8 +546,6 @@ namespace Despicaville.SubTasks
                         blockingCharacter.Moving = false;
                         blockingCharacter.Moved = 0;
 
-                        Map? map = WorldUtil.GetMap();
-                        Layer? bottom_tiles = map?.GetLayer("BottomTiles");
                         Tile? bottom_tile = bottom_tiles?.GetTile(blockingCharacter.Location.ToVector2);
                         if (bottom_tile?.Region != null)
                         {
