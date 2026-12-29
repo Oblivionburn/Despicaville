@@ -13,9 +13,9 @@
 - Character health based on pain from wounds (e.g. bruises, cuts, stabs, etc) and blood remaining in body
 - NPC AI to satisfy survival needs (eating and drinking)
 - NPC jobs and daily schedules
+- Vehicles/driving
 
 ### Planned features not yet implemented:
-- Vehicles/driving
 - More dynamic and personality-based reactions for NPCs being attacked
 - NPCs under attack calling for help from other nearby NPCs and/or calling the police
 - NPCs witnessing crimes calling the police and/or attempting citizens arrest
