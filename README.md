@@ -1,5 +1,5 @@
 # Despicaville
-### This is the source code for a serial-killer/life sim sandbox game being built using OP Game Engine in VS 2022.
+### This is the source code for a serial-killer/life sim sandbox game being built using OP Game Engine in VS 2026.
 #
 # Current state: Playable Early Alpha
 ###### Releases will only be available up through Beta state of the game prior to actual release on Steam, but code changes will stay updated on here and remain available for those who wish to compile their own modded version. After release of the game, the game will need to be purchased on Steam to acquire media files for the Content folder (e.g. music, sounds, and textures).
